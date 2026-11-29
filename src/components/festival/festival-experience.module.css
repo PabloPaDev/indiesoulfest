@@ -207,10 +207,13 @@
 }
 
 .toolbarStack {
+	position: relative;
+	z-index: 40;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-end;
 	gap: 0.55rem;
+	overflow: visible;
 }
 
 .topOverlay .switchBtnActive {

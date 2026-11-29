@@ -457,10 +457,10 @@
 
 .dialog {
 	position: relative;
-	width: min(92vw, 26rem);
+	width: min(92vw, 44rem);
 	height: auto;
 	max-width: 100%;
-	max-height: min(92svh, 100%);
+	max-height: min(90svh, 100%);
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
@@ -499,7 +499,7 @@
 	min-width: 0;
 	margin: 0;
 	font-family: var(--font-display);
-	font-size: clamp(1.2rem, 3.4vw, 1.75rem);
+	font-size: clamp(1.45rem, 2.2vw, 2.15rem);
 	line-height: 0.9;
 	text-transform: uppercase;
 	overflow-wrap: anywhere;
@@ -542,10 +542,12 @@
 	flex: 0 1 auto;
 	min-height: 0;
 	min-width: 0;
-	padding: 0.7rem 0.85rem 0.85rem;
+	padding: 1rem 1.15rem 1.15rem;
 	display: grid;
+	grid-template-columns: 1fr;
 	grid-template-rows: auto auto;
-	gap: 0.55rem;
+	align-items: start;
+	gap: 0.75rem;
 	overflow: auto;
 	overscroll-behavior: contain;
 }
@@ -595,7 +597,7 @@
 	width: 100%;
 	aspect-ratio: 16 / 10;
 	height: auto;
-	max-height: min(38svh, 14.5rem);
+	max-height: min(52svh, 24rem);
 	min-height: 0;
 	margin-inline: 0;
 	overflow: hidden;
@@ -853,6 +855,10 @@
 		gap: 0.45rem;
 	}
 
+	.dialogTitle {
+		font-size: clamp(1.2rem, 3.4vw, 1.75rem);
+	}
+
 	.trailerShell {
 		max-height: min(34svh, 12.5rem);
 	}
@@ -872,5 +878,19 @@
 	.dialogActions .actionPrimary {
 		min-height: 2.35rem;
 		font-size: 0.65rem;
+	}
+}
+
+@media (min-width: 720px) and (max-width: 980px) {
+	.dialog {
+		width: min(94vw, 42rem);
+	}
+
+	.dialogBody {
+		padding: 0.85rem 0.95rem 0.95rem;
+	}
+
+	.trailerShell {
+		max-height: min(44svh, 18rem);
 	}
 }

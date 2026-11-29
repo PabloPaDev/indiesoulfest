@@ -5,6 +5,8 @@
 export const FESTIVAL_OPENS_AT = "2026-12-01T16:00:00+01:00";
 
 export function isFestivalOpen(now: Date = new Date()): boolean {
+	// Solo local/preview (p. ej. capturas). Nunca activar en producción.
+	if (process.env.NEXT_PUBLIC_FESTIVAL_FORCE_OPEN === "true") return true;
 	return now.getTime() >= Date.parse(FESTIVAL_OPENS_AT);
 }
 

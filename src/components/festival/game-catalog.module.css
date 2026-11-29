@@ -3,10 +3,13 @@
 }
 
 .headingRow {
+	position: relative;
+	z-index: 35;
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.75rem;
+	overflow: visible;
 }
 
 .heading {
@@ -18,10 +21,13 @@
 }
 
 .headingTools {
+	position: relative;
+	z-index: 40;
 	display: flex;
 	align-items: center;
 	gap: 0.45rem;
 	flex: none;
+	overflow: visible;
 }
 
 .searchToggle {
