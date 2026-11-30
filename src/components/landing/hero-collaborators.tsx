@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import {
 	type CollaboratorLogo,
+	festivalSponsorPartners,
 	internationalCollaborators,
 } from "@/data/collaborators";
 import styles from "./hero-collaborators.module.css";
@@ -29,6 +30,34 @@ function logoImageStyle(logo: CollaboratorLogo): CSSProperties {
 		left: `${(-logo.crop.x / logo.crop.width) * 100}%`,
 		top: `${(-logo.crop.y / logo.crop.height) * 100}%`,
 	};
+}
+
+function PartnerLogo({
+	logo,
+	name,
+	decorative = false,
+}: {
+	logo: CollaboratorLogo;
+	name: string;
+	decorative?: boolean;
+}) {
+	return (
+		<div
+			className={styles.logoFrame}
+			style={logoFrameStyle(logo)}
+			aria-label={decorative ? undefined : name}
+			role={decorative ? undefined : "img"}
+		>
+			<img
+				src={logo.src}
+				alt={decorative ? name : ""}
+				width={logo.width}
+				height={logo.height}
+				className={styles.logo}
+				style={logoImageStyle(logo)}
+			/>
+		</div>
+	);
 }
 
 /** Franja de la portada: cupo, patrocinador y colaboradores con juegos desplegables. */
@@ -66,7 +95,20 @@ export function HeroCollaborators({ gamesCount }: HeroCollaboratorsProps) {
 			<div className={styles.columns}>
 				<div className={styles.column}>
 					<p className={styles.label}>PATROCINADOR</p>
-					<p className={styles.value}>GAMES 4 PLAYERS</p>
+					<div className={styles.sponsors}>
+						<p className={styles.value}>GAMES 4 PLAYERS</p>
+						{festivalSponsorPartners.map((partner) => (
+							<a
+								key={partner.id}
+								className={styles.logoLink}
+								href={partner.profileUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								<PartnerLogo logo={partner.logo} name={partner.name} decorative />
+							</a>
+						))}
+					</div>
 				</div>
 				<div className={styles.columnDivider} aria-hidden="true" />
 				<div className={styles.column}>
@@ -76,21 +118,11 @@ export function HeroCollaborators({ gamesCount }: HeroCollaboratorsProps) {
 							const open = openId === collaborator.id;
 							const hasGames = collaborator.games.length > 0;
 							const logo = (
-								<div
-									className={`${styles.logoFrame}${collaborator.logo.onDark ? ` ${styles.logoOnDark}` : ""}`}
-									style={logoFrameStyle(collaborator.logo)}
-									aria-label={hasGames ? collaborator.name : undefined}
-									role={hasGames ? "img" : undefined}
-								>
-									<img
-										src={collaborator.logo.src}
-										alt={hasGames ? "" : collaborator.name}
-										width={collaborator.logo.width}
-										height={collaborator.logo.height}
-										className={styles.logo}
-										style={logoImageStyle(collaborator.logo)}
-									/>
-								</div>
+								<PartnerLogo
+									logo={collaborator.logo}
+									name={collaborator.name}
+									decorative={!hasGames}
+								/>
 							);
 							return (
 								<div key={collaborator.id} className={styles.collaborator}>

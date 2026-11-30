@@ -31,8 +31,6 @@ export type CollaboratorLogo = {
 	};
 	/** Ancho CSS del marco (logos horizontales muy anchos). */
 	frameWidth?: string;
-	/** Logo claro: placa oscura detrás para legibilidad en la franja. */
-	onDark?: boolean;
 };
 
 export type InternationalCollaborator = {
@@ -45,6 +43,29 @@ export type InternationalCollaborator = {
 	profileLabel: string;
 	games: readonly CollaboratorGame[];
 };
+
+/** Entidades junto al patrocinador (logo + enlace; sin juegos desplegables). */
+export type FestivalSponsorPartner = {
+	id: string;
+	name: string;
+	logo: CollaboratorLogo;
+	profileUrl: string;
+};
+
+export const festivalSponsorPartners: readonly FestivalSponsorPartner[] = [
+	{
+		id: "valencia-game-city",
+		name: "València Game City",
+		logo: {
+			src: "/collaborators/valencia-game-city.png",
+			width: 1024,
+			height: 147,
+			crop: { x: 0, y: 0, width: 1024, height: 147 },
+			frameWidth: "clamp(150px, 20vw, 250px)",
+		},
+		profileUrl: "https://www.valenciagamecity.com/",
+	},
+];
 
 export const internationalCollaborators: readonly InternationalCollaborator[] = [
 	{
@@ -84,23 +105,5 @@ export const internationalCollaborators: readonly InternationalCollaborator[] = 
 				storeUrl: "https://store.steampowered.com/app/3739300/",
 			},
 		],
-	},
-	{
-		id: "valencia-game-city",
-		name: "València Game City",
-		role: "Colaborador internacional de difusión.",
-		description:
-			"Entidad de València dedicada al ecosistema del videojuego que colabora con Indie Soul Fest en la difusión del festival.",
-		logo: {
-			src: "/collaborators/valencia-game-city.png",
-			width: 1024,
-			height: 147,
-			crop: { x: 0, y: 0, width: 1024, height: 147 },
-			frameWidth: "clamp(150px, 20vw, 250px)",
-			onDark: true,
-		},
-		profileUrl: "https://www.valenciagamecity.com/",
-		profileLabel: "Sitio oficial",
-		games: [],
 	},
 ];

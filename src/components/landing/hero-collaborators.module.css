@@ -57,12 +57,20 @@
 }
 
 .value {
-	margin: 0.35em 0 0;
+	margin: 0;
 	font-size: 0.92em;
 	font-weight: 700;
 	letter-spacing: 0.1em;
 	line-height: 1.15;
 	text-transform: uppercase;
+}
+
+.sponsors {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.65rem 1rem;
+	margin-top: 0.35em;
 }
 
 .collaborators {
@@ -87,12 +95,6 @@
 	width: clamp(88px, 9vw, 132px);
 	overflow: hidden;
 	flex: 0 0 auto;
-}
-
-.logoOnDark {
-	padding: 0.35em 0.55em;
-	background: #090909;
-	box-sizing: content-box;
 }
 
 .logoLink {
