@@ -180,9 +180,9 @@
 }
 
 .header {
-	aspect-ratio: 460 / 215;
+	aspect-ratio: 16 / 9;
 	object-fit: cover;
-	object-position: center;
+	object-position: center top;
 }
 
 .gameCopy {

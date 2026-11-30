@@ -63,11 +63,8 @@ export const internationalCollaborators: readonly InternationalCollaborator[] = 
 				description:
 					"Plataformas de precisión en el que controlas a un pequeño robot y apuntas con su cañón flotante en pleno salto.",
 				image: "/collaborators/dashoot-header.jpg",
-				imageWidth: 460,
-				imageHeight: 215,
-				portraitImage: "/collaborators/dashoot-portrait.jpg",
-				portraitWidth: 600,
-				portraitHeight: 900,
+				imageWidth: 920,
+				imageHeight: 518,
 				storeName: "Steam",
 				storeUrl: "https://store.steampowered.com/app/2670430/",
 			},
