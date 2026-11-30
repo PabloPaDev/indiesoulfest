@@ -89,6 +89,17 @@
 	flex: 0 0 auto;
 }
 
+.logoLink {
+	display: inline-flex;
+	color: inherit;
+	text-decoration: none;
+}
+
+.logoLink:hover .logo,
+.logoLink:focus-visible .logo {
+	opacity: 0.78;
+}
+
 .logo {
 	display: block;
 }

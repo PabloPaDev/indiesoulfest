@@ -3,7 +3,9 @@ import type { FestivalGame } from "@/types/festival-game";
 /**
  * Catálogo editorial Indie Soul Fest 2026.
  * Fuentes: Steam Store API (ES) e itch.io oficial. Sin materiales inventados.
- * Visual Novel Universe no es un videojuego del catálogo (ver festivalNotes.ts).
+ * La selección nacional (slots 1–42) y la internacional (`international: true`)
+ * se mantienen diferenciadas; Visual Novel Universe no es un videojuego del
+ * catálogo (ver festivalNotes.ts).
  */
 export const festivalCatalog: FestivalGame[] = [
 	{
@@ -1224,10 +1226,134 @@ export const festivalCatalog: FestivalGame[] = [
 		playnotesGameId: "7019c387-5aa1-416f-b3b7-59e9317338da",
 		igdbId: 425645,
 	},
+	{
+		id: "dashoot-abyas-adventure",
+		slot: 43,
+		published: true,
+		status: "ready",
+		pendingReason: null,
+		international: true,
+		title: "Dashoot: ABYA’s Adventure",
+		studio: "Pone Games",
+		shortDescription:
+			"Dashoot es un juego de plataformas de precisión en pixel art. Dispara a interruptores y mueve plataformas con tu cañón flotante. Recoge objetos para impulsos con distintas cargas, direcciones y distancias. Traza rutas subterráneas, reactiva centrales y descubre los secretos de la IA Deus.",
+		coverImage:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2670430/d8ea9e68e049e9772de2ea153be564c90f98e28b/header.jpg?t=1795665186",
+		logoImage: null,
+		libraryCapsule:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2670430/library_600x900_2x.jpg?t=1795665186",
+		libraryHero:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2670430/library_hero.jpg?t=1795665186",
+		mainCapsule:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2670430/28bebf160f338af35b63ee6b07356b82ce5674da/capsule_616x353.jpg?t=1795665186",
+		screenshots: [
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2670430/34172771f8964dc5143d470463feadb17983c8b1/ss_34172771f8964dc5143d470463feadb17983c8b1.600x338.jpg?t=1795665186",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2670430/fdb64179ddab73c0e2ad94be8f2509292c075fa6/ss_fdb64179ddab73c0e2ad94be8f2509292c075fa6.600x338.jpg?t=1795665186",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2670430/a4b865d0582ab47d8528294687fe15a284e0090c/ss_a4b865d0582ab47d8528294687fe15a284e0090c.600x338.jpg?t=1795665186",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2670430/a27538b5363ac108512a5182f923305532f83e35/ss_a27538b5363ac108512a5182f923305532f83e35.600x338.jpg?t=1795665186",
+		],
+		trailerUrl:
+			"https://video.akamai.steamstatic.com/store_trailers/2670430/929865722/c18e8b58c84afb6a9ff195fda55d1916870c60c7/1794282920/hls_264_master.m3u8?t=1794290411",
+		trailerPoster:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257499811/27d8812f4f3a532f2273a44efeca56abb3547582/movie_600x337.jpg?t=1794290411",
+		storeUrl: "https://store.steampowered.com/app/2670430/",
+		demoUrl: null,
+		demoStore: null,
+		steamAppId: 2670430,
+		playnotesGameId: "0d4f645c-1fb2-469d-b1b8-a63464d3e8c2",
+		igdbId: 312664,
+	},
+	{
+		id: "cat-squeeze",
+		slot: 44,
+		published: true,
+		status: "ready",
+		pendingReason: null,
+		international: true,
+		title: "Cat Squeeze",
+		studio: "Cattery Studio / Pone Games",
+		shortDescription:
+			"Empuja cajas, deslízate por tuberías, halla el punto de explosión y derriba los muros del laberinto. Ayuda al gatito Coco a superar la Prueba del Dios Gato para conseguir pescado seco sin fin, en una acogedora aventura de puzles dibujada a mano, con un ratoncito que te indica el camino.",
+		coverImage:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3739300/ddb96f5f7ccc488c3ca28360c06961e8a3cce19d/header.jpg?t=1795610511",
+		logoImage: null,
+		libraryCapsule: null,
+		libraryHero:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3739300/library_hero.jpg?t=1795610511",
+		mainCapsule:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3739300/62197c85c26a4cc2ab01ded4d04dbd536bb2d88d/capsule_616x353.jpg?t=1795610511",
+		screenshots: [
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3739300/da0f4207c8f2c442fa16e686ea320380df33b343/ss_da0f4207c8f2c442fa16e686ea320380df33b343.600x338.jpg?t=1795610511",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3739300/57a3156e1e7985235e9ecd16e787428c344daa15/ss_57a3156e1e7985235e9ecd16e787428c344daa15.600x338.jpg?t=1795610511",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3739300/0f9cf140fa86410f034070c80221149c1ca4ecf7/ss_0f9cf140fa86410f034070c80221149c1ca4ecf7.600x338.jpg?t=1795610511",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3739300/c1d6dd13811dd9b3dbd04f6eda195e5c635ca6f2/ss_c1d6dd13811dd9b3dbd04f6eda195e5c635ca6f2.600x338.jpg?t=1795610511",
+		],
+		trailerUrl:
+			"https://video.akamai.steamstatic.com/store_trailers/3739300/1213945214/9ff12e00ec4b442921dd7c88d04020a0c6905f90/1782880762/hls_264_master.m3u8?t=1782889186",
+		trailerPoster:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257368727/7f12dcf7eb4074e5da51d55cb37701e2e4bf3f15/movie_600x337.jpg?t=1782889186",
+		storeUrl: "https://store.steampowered.com/app/3739300/",
+		demoUrl: null,
+		demoStore: null,
+		steamAppId: 3739300,
+		playnotesGameId: "03f3caa5-6a04-47ab-b1d7-61913c8980ce",
+		igdbId: 391633,
+	},
+	{
+		id: "shadow-sacrament-the-roots-of-evil",
+		slot: 45,
+		published: true,
+		status: "ready",
+		pendingReason: null,
+		international: true,
+		title: "Shadow Sacrament: The Roots of Evil",
+		studio: "Eldritch House / DANGEN Entertainment",
+		shortDescription:
+			"Shadow Sacrament es un horrorvania sombrío en el que interpretas a un detective atormentado que debe investigar los secretos de un antiguo y terrorífico monasterio. Explora cámaras ocultas, resuelve puzles complejos y enfréntate a las pesadillas que acechan en sus pasillos. Hunt the Haunt. Lanzamiento previsto: 2.º trimestre de 2027 (PC; consolas por determinar).",
+		coverImage:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3002550/header.jpg?t=1795410334",
+		logoImage: null,
+		libraryCapsule:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3002550/library_600x900_2x.jpg?t=1795410334",
+		libraryHero:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3002550/library_hero.jpg?t=1795410334",
+		mainCapsule:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3002550/capsule_616x353.jpg?t=1795410334",
+		screenshots: [
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3002550/fad1a6182222274e12717cc87f5417db81594a75/ss_fad1a6182222274e12717cc87f5417db81594a75.600x338.jpg?t=1795410334",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3002550/e90fb26078646a9c6d0c1f9425f7d44a8a662e00/ss_e90fb26078646a9c6d0c1f9425f7d44a8a662e00.600x338.jpg?t=1795410334",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3002550/88688f1e4ce708ecb25e931e1a605633b189827d/ss_88688f1e4ce708ecb25e931e1a605633b189827d.600x338.jpg?t=1795410334",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3002550/eeb914a939c59b6075649dfa212054ef11bfe54b/ss_eeb914a939c59b6075649dfa212054ef11bfe54b.600x338.jpg?t=1795410334",
+		],
+		trailerUrl:
+			"https://video.akamai.steamstatic.com/store_trailers/3002550/1172858034/38786dae0edff6cf97857ce3452b48c5c30132d7/1795409884/hls_264_master.m3u8?t=1795410293",
+		trailerPoster:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257518723/c2dd407c58d6cc12624bb8107d584fcf0a3d2b8a/movie_600x337.jpg?t=1795410293",
+		storeUrl: "https://store.steampowered.com/app/3002550/",
+		demoUrl: null,
+		demoStore: null,
+		steamAppId: 3002550,
+		playnotesGameId: "1cd6311a-8add-403d-825f-daaf37c6f491",
+		igdbId: 347848,
+	},
 ];
+
+export function isInternationalFestivalGame(
+	game: Pick<FestivalGame, "international">,
+): boolean {
+	return game.international === true;
+}
 
 export function getPublishedFestivalGames(): FestivalGame[] {
 	return festivalCatalog.filter((game) => game.published && game.status === "ready");
+}
+
+export function getNationalFestivalGames(): FestivalGame[] {
+	return getPublishedFestivalGames().filter((game) => !isInternationalFestivalGame(game));
+}
+
+export function getInternationalFestivalGames(): FestivalGame[] {
+	return getPublishedFestivalGames().filter(isInternationalFestivalGame);
 }
 
 export function getPendingFestivalGames(): FestivalGame[] {

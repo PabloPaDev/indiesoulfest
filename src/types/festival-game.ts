@@ -50,6 +50,11 @@ export type FestivalGame = {
 	playnotesGameId: string | null;
 	/** Identificador IGDB canónico (fase posterior). */
 	igdbId: number | null;
+	/**
+	 * Selección internacional (fuera del cupo nacional español).
+	 * Omitido o false = selección nacional.
+	 */
+	international?: boolean;
 };
 
 export function emptyFestivalSlot(slot: number): FestivalGame {
@@ -77,5 +82,6 @@ export function emptyFestivalSlot(slot: number): FestivalGame {
 		steamAppId: null,
 		playnotesGameId: null,
 		igdbId: null,
+		international: false,
 	};
 }

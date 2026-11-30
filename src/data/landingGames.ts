@@ -1,4 +1,7 @@
-import { getPublishedFestivalGames } from "@/data/festivalCatalog";
+import {
+	getNationalFestivalGames,
+	getPublishedFestivalGames,
+} from "@/data/festivalCatalog";
 
 /** Carrusel de la consola en la landing: cápsula horizontal oficial a pantalla completa. */
 export type LandingGame = {
@@ -51,7 +54,11 @@ const COVER_SOURCE: Record<string, string> = {
 		"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5067460/2eb8b2fe6f01a17049b8b96cd3cd53a5283caa55/hero_capsule_2x.jpg?t=1794163463",
 };
 
-export const landingGames: LandingGame[] = getPublishedFestivalGames().flatMap(
+/** Contador público: selección nacional + internacional. */
+export const festivalGamesCount = getPublishedFestivalGames().length;
+
+/** Carrusel de la consola: foco en la selección nacional española. */
+export const landingGames: LandingGame[] = getNationalFestivalGames().flatMap(
 	(game) => {
 		const cover =
 			COVER_SOURCE[game.id] ??

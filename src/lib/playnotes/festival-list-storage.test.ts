@@ -36,10 +36,10 @@ describe("playnotes uuid sync", () => {
 		);
 	});
 
-	test("los 42 juegos del catálogo son sincronizables por UUID", () => {
+	test("todos los juegos del catálogo son sincronizables por UUID", () => {
 		const audit = auditFestivalIgdbIds();
-		assert.equal(audit.total, 42);
-		assert.equal(audit.syncable.length, 42);
+		assert.equal(audit.total, 45);
+		assert.equal(audit.syncable.length, 45);
 		assert.equal(audit.unsyncable.length, 0);
 		assert.ok(audit.valid.length >= 30);
 		const sample = audit.syncable.find((row) => row.id === "the-sample");

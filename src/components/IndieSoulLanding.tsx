@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useRouter } from "next/navigation";
 import { FestivalNotOpenDialog } from "@/components/festival/festival-not-open";
 import { HeroCollaborators } from "@/components/landing/hero-collaborators";
-import { landingGames } from "../data/landingGames";
+import { festivalGamesCount, landingGames } from "../data/landingGames";
 import { forPlayPretend } from "../lib/display-text";
 import { isFestivalOpen } from "../lib/festival-opening";
 import styles from "./IndieSoulLanding.module.css";
@@ -300,7 +300,7 @@ export default function IndieSoulLanding() {
                 </div>
               </aside>
               <footer className={styles.footer}>
-                <HeroCollaborators gamesCount={landingGames.length} />
+                <HeroCollaborators gamesCount={festivalGamesCount} />
               </footer>
             </div>
           </section>

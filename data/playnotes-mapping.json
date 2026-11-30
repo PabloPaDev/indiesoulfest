@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-11-27T11:24:59.601Z",
+  "generatedAt": "2026-11-30T09:20:00.000Z",
   "dryRun": false,
-  "wroteToDatabase": true,
+  "wroteToDatabase": false,
   "summary": {
-    "total": 42,
-    "withPlaynotesUuid": 42,
-    "withIgdb": 31,
-    "withSteam": 40,
+    "total": 45,
+    "withPlaynotesUuid": 45,
+    "withIgdb": 34,
+    "withSteam": 43,
     "byDataSource": {
       "igdb": 8,
-      "playnotes_existing": 24,
+      "playnotes_existing": 27,
       "steam": 8,
       "press_kit": 2
     },
@@ -477,6 +477,39 @@
       "verificationStatus": "verified_existing",
       "notes": "Creado/asegurado vía IGDB + steam_app_id si faltaba.",
       "fichaPath": "/game/425645"
+    },
+    {
+      "festivalId": "dashoot-abyas-adventure",
+      "name": "Dashoot: ABYA’s Adventure",
+      "playnotesGameId": "0d4f645c-1fb2-469d-b1b8-a63464d3e8c2",
+      "igdbId": 312664,
+      "steamAppId": 2670430,
+      "dataSource": "playnotes_existing",
+      "verificationStatus": "verified_existing",
+      "notes": "Selección internacional. Existía en PlayNotes (igdb_id=312664).",
+      "fichaPath": "/game/312664"
+    },
+    {
+      "festivalId": "cat-squeeze",
+      "name": "Cat Squeeze",
+      "playnotesGameId": "03f3caa5-6a04-47ab-b1d7-61913c8980ce",
+      "igdbId": 391633,
+      "steamAppId": 3739300,
+      "dataSource": "playnotes_existing",
+      "verificationStatus": "verified_existing",
+      "notes": "Selección internacional. Existía en PlayNotes (igdb_id=391633).",
+      "fichaPath": "/game/391633"
+    },
+    {
+      "festivalId": "shadow-sacrament-the-roots-of-evil",
+      "name": "Shadow Sacrament: The Roots of Evil",
+      "playnotesGameId": "1cd6311a-8add-403d-825f-daaf37c6f491",
+      "igdbId": 347848,
+      "steamAppId": 3002550,
+      "dataSource": "playnotes_existing",
+      "verificationStatus": "verified_existing",
+      "notes": "Selección internacional. Existía en PlayNotes (igdb_id=347848). itch.io declara «No generative AI was used»; press kit indica pixel art artesanal (confirmar expresamente con el estudio si se exige para el cupo SIN IA).",
+      "fichaPath": "/game/347848"
     }
   ]
 }

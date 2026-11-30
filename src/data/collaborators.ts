@@ -1,7 +1,8 @@
 /**
  * Colaboradores internacionales de difusión.
- * No son patrocinadores ni parte de la selección oficial:
- * no deben entrar en el catálogo, el carrusel ni el cupo de juegos.
+ * No son patrocinadores. Sus juegos pueden aparecer también en la selección
+ * internacional del catálogo (una sola ficha por título); esta franja no
+ * duplica registros: solo destaca al colaborador en la portada.
  */
 export type CollaboratorGame = {
 	id: string;
@@ -28,6 +29,8 @@ export type CollaboratorLogo = {
 		width: number;
 		height: number;
 	};
+	/** Ancho CSS del marco (logos horizontales muy anchos). */
+	frameWidth?: string;
 };
 
 export type InternationalCollaborator = {
@@ -79,5 +82,22 @@ export const internationalCollaborators: readonly InternationalCollaborator[] = 
 				storeUrl: "https://store.steampowered.com/app/3739300/",
 			},
 		],
+	},
+	{
+		id: "valencia-game-city",
+		name: "València Game City",
+		role: "Colaborador internacional de difusión.",
+		description:
+			"Entidad de València dedicada al ecosistema del videojuego que colabora con Indie Soul Fest en la difusión del festival.",
+		logo: {
+			src: "/collaborators/valencia-game-city.png",
+			width: 1024,
+			height: 147,
+			crop: { x: 0, y: 0, width: 1024, height: 147 },
+			frameWidth: "clamp(150px, 20vw, 250px)",
+		},
+		profileUrl: "https://www.valenciagamecity.com/",
+		profileLabel: "Sitio oficial",
+		games: [],
 	},
 ];

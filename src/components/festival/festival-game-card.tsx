@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FestivalGame } from "@/types/festival-game";
+import { isInternationalFestivalGame } from "@/data/festivalCatalog";
+import { festivalLabel } from "@/data/festival-labels";
 import {
 	getFestivalCoverUrl,
 	getFestivalPortraitUrl,
@@ -119,6 +121,15 @@ export function FestivalGameCard({ game }: FestivalGameCardProps) {
 						)}
 					</button>
 					<div className={styles.body}>
+						{isInternationalFestivalGame(game) ? (
+							<p
+								className={styles.intlBadge}
+								lang="es"
+								title={festivalLabel("international", "en")}
+							>
+								{festivalLabel("international", "es")}
+							</p>
+						) : null}
 						<h3 className={styles.title}>{title}</h3>
 						<p className={styles.studio}>{studio}</p>
 						{game.shortDescription ? (
@@ -420,6 +431,15 @@ export function FestivalGameDialog({
 							<DemoCommentsLink gameId={game.id} />
 						</div>
 						{studio ? <p className={styles.dialogStudio}>{studio}</p> : null}
+						{isInternationalFestivalGame(game) ? (
+							<p
+								className={styles.dialogIntlBadge}
+								lang="es"
+								title={festivalLabel("international", "en")}
+							>
+								{festivalLabel("international", "es")}
+							</p>
+						) : null}
 						{game.shortDescription ? (
 							<p className={styles.dialogCopy}>{game.shortDescription}</p>
 						) : null}

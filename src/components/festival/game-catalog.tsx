@@ -5,18 +5,25 @@ import { FestivalGameCard } from "@/components/festival/festival-game-card";
 import {
 	festivalCatalog,
 	getPendingFestivalGames,
+	isInternationalFestivalGame,
 } from "@/data/festivalCatalog";
+import { festivalLabel } from "@/data/festival-labels";
 import { forPlayPretend } from "@/lib/display-text";
 import type { FestivalGame } from "@/types/festival-game";
 import styles from "./game-catalog.module.css";
 
-type CatalogFilter = "all" | "demo" | "steam" | "itch";
+type CatalogFilter = "all" | "demo" | "steam" | "itch" | "international";
 
-const FILTERS: { id: CatalogFilter; label: string }[] = [
+const FILTERS: { id: CatalogFilter; label: string; labelEn?: string }[] = [
 	{ id: "all", label: "Todos" },
 	{ id: "demo", label: "Con demo" },
 	{ id: "steam", label: "Steam" },
 	{ id: "itch", label: "itch.io" },
+	{
+		id: "international",
+		label: festivalLabel("international", "es"),
+		labelEn: festivalLabel("international", "en"),
+	},
 ];
 
 function matchesFilter(game: FestivalGame, filter: CatalogFilter): boolean {
@@ -29,6 +36,7 @@ function matchesFilter(game: FestivalGame, filter: CatalogFilter): boolean {
 			!!game.storeUrl?.includes("itch.io")
 		);
 	}
+	if (filter === "international") return isInternationalFestivalGame(game);
 	return true;
 }
 
@@ -152,6 +160,8 @@ export function GameCatalog({
 								type="button"
 								className={`${styles.filter}${filter === item.id ? ` ${styles.filterActive}` : ""}`}
 								aria-pressed={filter === item.id}
+								lang={item.labelEn ? "es" : undefined}
+								title={item.labelEn}
 								onClick={() => setFilter(item.id)}
 							>
 								{item.label}

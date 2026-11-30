@@ -13,7 +13,11 @@ type HeroCollaboratorsProps = {
 };
 
 function logoFrameStyle(logo: CollaboratorLogo): CSSProperties {
-	return { aspectRatio: `${logo.crop.width} / ${logo.crop.height}` };
+	const style: CSSProperties = {
+		aspectRatio: `${logo.crop.width} / ${logo.crop.height}`,
+	};
+	if (logo.frameWidth) style.width = logo.frameWidth;
+	return style;
 }
 
 function logoImageStyle(logo: CollaboratorLogo): CSSProperties {
@@ -70,34 +74,51 @@ export function HeroCollaborators({ gamesCount }: HeroCollaboratorsProps) {
 					<div className={styles.collaborators}>
 						{internationalCollaborators.map((collaborator) => {
 							const open = openId === collaborator.id;
+							const hasGames = collaborator.games.length > 0;
+							const logo = (
+								<div
+									className={styles.logoFrame}
+									style={logoFrameStyle(collaborator.logo)}
+									aria-label={hasGames ? collaborator.name : undefined}
+									role={hasGames ? "img" : undefined}
+								>
+									<img
+										src={collaborator.logo.src}
+										alt={hasGames ? "" : collaborator.name}
+										width={collaborator.logo.width}
+										height={collaborator.logo.height}
+										className={styles.logo}
+										style={logoImageStyle(collaborator.logo)}
+									/>
+								</div>
+							);
 							return (
 								<div key={collaborator.id} className={styles.collaborator}>
-									<div
-										className={styles.logoFrame}
-										style={logoFrameStyle(collaborator.logo)}
-										aria-label={collaborator.name}
-										role="img"
-									>
-										<img
-											src={collaborator.logo.src}
-											alt=""
-											width={collaborator.logo.width}
-											height={collaborator.logo.height}
-											className={styles.logo}
-											style={logoImageStyle(collaborator.logo)}
-										/>
-									</div>
-									<button
-										type="button"
-										className={`${styles.toggle}${open ? ` ${styles.toggleOpen}` : ""}`}
-										aria-expanded={open}
-										aria-controls={`${panelId}-${collaborator.id}`}
-										onClick={() => setOpenId(open ? null : collaborator.id)}
-									>
-										SUS JUEGOS
-										<span aria-hidden="true">{open ? "−" : "+"}</span>
-									</button>
-									{open ? (
+									{hasGames ? (
+										logo
+									) : (
+										<a
+											className={styles.logoLink}
+											href={collaborator.profileUrl}
+											target="_blank"
+											rel="noopener noreferrer"
+										>
+											{logo}
+										</a>
+									)}
+									{hasGames ? (
+										<button
+											type="button"
+											className={`${styles.toggle}${open ? ` ${styles.toggleOpen}` : ""}`}
+											aria-expanded={open}
+											aria-controls={`${panelId}-${collaborator.id}`}
+											onClick={() => setOpenId(open ? null : collaborator.id)}
+										>
+											SUS JUEGOS
+											<span aria-hidden="true">{open ? "−" : "+"}</span>
+										</button>
+									) : null}
+									{hasGames && open ? (
 										<div
 											id={`${panelId}-${collaborator.id}`}
 											className={styles.panel}

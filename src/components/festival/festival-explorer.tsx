@@ -10,6 +10,8 @@ import {
 	type TouchEvent as ReactTouchEvent,
 } from "react";
 import type { FestivalGame } from "@/types/festival-game";
+import { isInternationalFestivalGame } from "@/data/festivalCatalog";
+import { festivalLabel } from "@/data/festival-labels";
 import {
 	getFestivalBackdropUrl,
 	getFestivalCoverUrl,
@@ -287,6 +289,15 @@ export function FestivalExplorer({
 			</div>
 
 			<div className={styles.info} key={active.id}>
+				{isInternationalFestivalGame(active) ? (
+					<p
+						className={styles.intlBadge}
+						lang="es"
+						title={festivalLabel("international", "en")}
+					>
+						{festivalLabel("international", "es")}
+					</p>
+				) : null}
 				<h2 className={styles.title}>{title}</h2>
 				<p className={styles.studio}>{studio}</p>
 				<p className={styles.blurb}>

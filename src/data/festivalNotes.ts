@@ -1,5 +1,5 @@
 /**
- * Entradas de Trello que no son videojuegos del catálogo (42 títulos).
+ * Entradas de Trello que no son videojuegos del catálogo.
  * Se muestran aparte, sin contarlas como fichas de juego.
  */
 export type FestivalCompanion = {
@@ -21,7 +21,7 @@ export const festivalCompanions: FestivalCompanion[] = [
 		title: "Visual Novel Universe",
 		studio: null,
 		shortDescription:
-			"Plataforma web para crear y jugar novelas visuales sin programar: editor visual, mapa de decisiones y comunidad en un solo lugar. No es uno de los 42 videojuegos del festival.",
+			"Plataforma web para crear y jugar novelas visuales sin programar: editor visual, mapa de decisiones y comunidad en un solo lugar. No forma parte del catálogo de videojuegos del festival.",
 		coverImage: "https://visualnoveluniverse.com/og-image.jpg",
 		url: "https://visualnoveluniverse.com/es-ES",
 	},
