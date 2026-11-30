@@ -77,7 +77,7 @@ export function HeroCollaborators({ gamesCount }: HeroCollaboratorsProps) {
 							const hasGames = collaborator.games.length > 0;
 							const logo = (
 								<div
-									className={styles.logoFrame}
+									className={`${styles.logoFrame}${collaborator.logo.onDark ? ` ${styles.logoOnDark}` : ""}`}
 									style={logoFrameStyle(collaborator.logo)}
 									aria-label={hasGames ? collaborator.name : undefined}
 									role={hasGames ? "img" : undefined}

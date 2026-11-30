@@ -31,6 +31,8 @@ export type CollaboratorLogo = {
 	};
 	/** Ancho CSS del marco (logos horizontales muy anchos). */
 	frameWidth?: string;
+	/** Logo claro: placa oscura detrás para legibilidad en la franja. */
+	onDark?: boolean;
 };
 
 export type InternationalCollaborator = {
@@ -95,6 +97,7 @@ export const internationalCollaborators: readonly InternationalCollaborator[] = 
 			height: 147,
 			crop: { x: 0, y: 0, width: 1024, height: 147 },
 			frameWidth: "clamp(150px, 20vw, 250px)",
+			onDark: true,
 		},
 		profileUrl: "https://www.valenciagamecity.com/",
 		profileLabel: "Sitio oficial",

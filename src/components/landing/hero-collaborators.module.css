@@ -89,6 +89,12 @@
 	flex: 0 0 auto;
 }
 
+.logoOnDark {
+	padding: 0.35em 0.55em;
+	background: #090909;
+	box-sizing: content-box;
+}
+
 .logoLink {
 	display: inline-flex;
 	color: inherit;
