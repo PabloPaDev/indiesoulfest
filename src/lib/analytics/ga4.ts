@@ -6,11 +6,25 @@
  * para que Next lo inlinee en el bundle cliente en build.
  */
 
-/** ID de medición desde `NEXT_PUBLIC_GA_ID`. Vacío → GA desactivado. */
+/**
+ * ID de medición del flujo web (gtag). No es el número de propiedad
+ * de la URL de Analytics (`p16454653289`).
+ */
+export const GA_MEASUREMENT_ID = "G-04C93DRMKK";
+
+/**
+ * ID efectivo para gtag.
+ * Cadena vacía desactiva la medición en ese entorno.
+ * Si el valor no tiene forma `G-…` (por ejemplo el número de propiedad),
+ * se ignora y se usa el ID de medición público.
+ */
 export function getGaMeasurementId(): string {
 	const raw = process.env.NEXT_PUBLIC_GA_ID;
-	if (raw == null) return "";
-	return String(raw).trim();
+	if (raw == null) return GA_MEASUREMENT_ID;
+	const fromEnv = String(raw).trim();
+	if (fromEnv === "") return "";
+	if (isGaMeasurementId(fromEnv)) return fromEnv;
+	return GA_MEASUREMENT_ID;
 }
 
 export function isGaMeasurementId(id: string | null | undefined): boolean {

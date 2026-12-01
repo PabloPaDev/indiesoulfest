@@ -9,7 +9,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/playnotes/*.test.ts src/lib/playnotes/**/*.test.ts src/lib/festival-opening.test.ts"
+    "test": "tsx --test src/lib/playnotes/*.test.ts src/lib/playnotes/**/*.test.ts src/lib/festival-opening.test.ts src/lib/analytics/*.test.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.4.6",
