@@ -36,6 +36,44 @@ export function isGa4Enabled(): boolean {
 	return isGaMeasurementId(getGaMeasurementId());
 }
 
+/** Analítica sí; publicidad no. El tag solo se monta tras aceptar. */
+export const GA_CONSENT_GRANTED = {
+	analytics_storage: "granted",
+	ad_storage: "denied",
+	ad_user_data: "denied",
+	ad_personalization: "denied",
+} as const;
+
+export const GA_CONSENT_DENIED = {
+	analytics_storage: "denied",
+	ad_storage: "denied",
+	ad_user_data: "denied",
+	ad_personalization: "denied",
+} as const;
+
+/**
+ * Prepara dataLayer y el consentimiento ANTES de cargar gtag.js.
+ * Si el script externo entra antes, el page_view sale sin consentimiento
+ * y en el EEE Analytics no lo cuenta.
+ */
+export function buildGaBootstrap(gaId: string): string {
+	if (!isGaMeasurementId(gaId)) return "";
+	const consent = JSON.stringify(GA_CONSENT_GRANTED);
+	return `
+window.dataLayer = window.dataLayer || [];
+window.gtag = window.gtag || function gtag(){window.dataLayer.push(arguments);};
+window.gtag('consent', 'default', ${consent});
+window.gtag('js', new Date());
+if (!window.__isfGaSrc) {
+	window.__isfGaSrc = true;
+	var script = document.createElement('script');
+	script.async = true;
+	script.src = 'https://www.googletagmanager.com/gtag/js?id=${gaId}';
+	document.head.appendChild(script);
+}
+`.trim();
+}
+
 /**
  * Ruta segura para page_path: pathname sin query/hash
  * (evita tokens o datos sensibles en la URL).
