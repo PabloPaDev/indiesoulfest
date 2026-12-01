@@ -41,8 +41,9 @@ export async function POST(request: Request) {
 			comment: { id: saved.id, text: saved.text, createdAt: saved.createdAt },
 		});
 	} catch (error) {
-		const full = error instanceof Error && error.message === "full";
-		return NextResponse.json({ ok: false }, { status: full ? 429 : 400 });
+		const message = error instanceof Error ? error.message : "";
+		const status = message === "full" ? 429 : message === "conflict" ? 503 : 400;
+		return NextResponse.json({ ok: false }, { status });
 	}
 }
 

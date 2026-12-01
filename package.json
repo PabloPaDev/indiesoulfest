@@ -9,10 +9,11 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/playnotes/*.test.ts src/lib/playnotes/**/*.test.ts src/lib/festival-opening.test.ts src/lib/analytics/*.test.ts"
+    "test": "tsx --test src/lib/playnotes/*.test.ts src/lib/playnotes/**/*.test.ts src/lib/festival-opening.test.ts src/lib/analytics/*.test.ts src/lib/demo-comment-store.test.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.4.6",
+    "@vercel/blob": "^2.9.0",
     "motion": "^14.14.0",
     "next": "16.4.6",
     "react": "19.3.0",
