@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { IsfGoogleAnalytics } from "@/components/analytics/IsfGoogleAnalytics";
+import { CookieBanner } from "@/components/legal/cookie-banner";
 import { TransitionProvider } from "@/components/transition/transition-provider";
 import { siteConfig } from "@/config/site";
 import {
@@ -64,6 +66,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 		>
 			<body className="min-h-full">
 				<TransitionProvider>{children}</TransitionProvider>
+				<CookieBanner />
+				<IsfGoogleAnalytics />
 			</body>
 		</html>
 	);

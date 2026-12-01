@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CookieNoticeControls } from "@/components/legal/cookie-notice-controls";
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
 import { siteConfig } from "@/config/site";
 
@@ -12,7 +13,7 @@ export default function CookiesPage() {
 	return (
 		<LegalPage
 			title="Cookies"
-			updated="24 de noviembre de 2026"
+			updated="1 de diciembre de 2026"
 			activeHref="/cookies"
 		>
 			<LegalSection title="1. Qué son">
@@ -24,46 +25,74 @@ export default function CookiesPage() {
 			</LegalSection>
 
 			<LegalSection title="2. Qué usamos en Indie Soul Fest">
+				<p>
+					Empleamos cookies y almacenamiento{" "}
+					<strong>técnicos / necesarios</strong> para operar el festival y, solo
+					si das tu consentimiento, cookies{" "}
+					<strong>analíticas</strong> de Google Analytics 4. No instalamos
+					cookies propias de publicidad.
+				</p>
 				<ul>
 					<li>
-						<strong>Almacenamiento local del festival:</strong> la lista de
-						juegos que añades a «Mi lista» se guarda en tu navegador para que no
-						se pierda al recargar. Es un dato funcional en tu dispositivo.
+						<strong>Cookies de sesión PlayNotes (httpOnly):</strong>{" "}
+						<code>isf_at</code>, <code>isf_rt</code>, <code>isf_csrf</code>,{" "}
+						<code>isf_user</code> y, durante el login,{" "}
+						<code>isf_oauth_state</code> / <code>isf_oauth_verifier</code>.
+						Sirven para autenticar la lista del festival cuando vinculas tu
+						cuenta.
 					</li>
 					<li>
-						<strong>Cookies técnicas / de sesión:</strong> si entras con
-						cuenta a través de PlayNotes, esa plataforma puede establecer
-						cookies de autenticación necesarias para mantener la sesión.
+						<strong>Almacenamiento local:</strong> la lista de juegos («Mi
+						lista»), el aviso de bienvenida, reseñas de demo en el dispositivo y
+						tu elección de consentimiento de cookies.
+					</li>
+					<li>
+						<strong>Analítica (opcional):</strong> si aceptas, Google Analytics
+						4 (gtag) mide visitas y navegación entre páginas de forma agregada
+						(cookies <code>_ga</code> / <code>_ga_*</code>). IP anonimizada; sin
+						señales publicitarias de Google. Puedes rechazarlas o retirar el
+						consentimiento en cualquier momento.
 					</li>
 					<li>
 						<strong>Proveedores embebidos:</strong> al reproducir tráilers de
 						YouTube o abrir demos en Steam/itch.io, esos servicios pueden
-						colocar sus propias cookies.
+						colocar sus propias cookies bajo sus políticas.
 					</li>
 				</ul>
 			</LegalSection>
 
 			<LegalSection title="3. Finalidad">
 				<p>
-					Operar el festival, recordar tu selección local y, si corresponde,
-					permitir el acceso autenticado vía PlayNotes. No usamos cookies
-					propias de publicidad comportamental en este sitio.
+					Operar el festival, recordar tu selección local, permitir el acceso
+					autenticado vía PlayNotes y, con tu consentimiento, entender el uso
+					del sitio de forma agregada. El alojamiento (Vercel) puede generar
+					registros técnicos de seguridad y funcionamiento.
 				</p>
 			</LegalSection>
 
-			<LegalSection title="4. Cómo gestionarlas">
+			<LegalSection title="4. Base y consentimiento">
+				<p>
+					Las cookies técnicas son necesarias para las funciones que elijas
+					(sesión y seguridad). Las cookies analíticas solo se cargan si pulsas
+					«Aceptar» en el banner o aquí abajo. «Rechazar» las bloquea y puedes
+					cambiar de opinión en cualquier momento.
+				</p>
+				<CookieNoticeControls />
+			</LegalSection>
+
+			<LegalSection title="5. Cómo gestionarlas">
 				<p>
 					Puedes borrar cookies y datos de sitio desde la configuración de tu
 					navegador. Si eliminas el almacenamiento local, se perderá «Mi lista»
-					del festival en ese dispositivo.
+					del festival y tu elección de consentimiento en ese dispositivo.
 				</p>
 				<p>
-					Para la gestión de cookies de PlayNotes u otros terceros, consulta
-					sus propias políticas.
+					Para cookies de PlayNotes, Google, YouTube, Steam u otros terceros,
+					consulta sus propias políticas.
 				</p>
 			</LegalSection>
 
-			<LegalSection title="5. Más información">
+			<LegalSection title="6. Más información">
 				<p>
 					Consulta también la{" "}
 					<a href="/privacidad">política de privacidad</a> y el{" "}
