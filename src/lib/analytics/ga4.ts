@@ -1,13 +1,14 @@
 /**
  * Google Analytics 4 (gtag) — medición agregada de tráfico.
  * No enviar correos, nombres ni otros PII.
+ *
+ * Importante: leer `process.env.NEXT_PUBLIC_GA_ID` de forma estática
+ * para que Next lo inlinee en el bundle cliente en build.
  */
 
 /** ID de medición desde `NEXT_PUBLIC_GA_ID`. Vacío → GA desactivado. */
-export function getGaMeasurementId(
-	env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
-): string {
-	const raw = env.NEXT_PUBLIC_GA_ID;
+export function getGaMeasurementId(): string {
+	const raw = process.env.NEXT_PUBLIC_GA_ID;
 	if (raw == null) return "";
 	return String(raw).trim();
 }
@@ -17,10 +18,8 @@ export function isGaMeasurementId(id: string | null | undefined): boolean {
 	return /^G-[A-Z0-9]+$/i.test(id.trim());
 }
 
-export function isGa4Enabled(
-	env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env,
-): boolean {
-	return isGaMeasurementId(getGaMeasurementId(env));
+export function isGa4Enabled(): boolean {
+	return isGaMeasurementId(getGaMeasurementId());
 }
 
 /**
