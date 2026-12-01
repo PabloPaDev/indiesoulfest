@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, test } from "node:test";
-import { GA_MEASUREMENT_ID, getGaMeasurementId, isGaMeasurementId } from "./ga4";
+import {
+	GA_MEASUREMENT_ID,
+	buildGaBootstrap,
+	getGaMeasurementId,
+	isGaMeasurementId,
+} from "./ga4";
 
 const KEY = "NEXT_PUBLIC_GA_ID";
 const previous = process.env[KEY];
@@ -35,5 +40,18 @@ describe("ID de medición de GA4", { concurrency: false }, () => {
 	test("sin variable usa el ID público", () => {
 		delete process.env[KEY];
 		assert.equal(getGaMeasurementId(), GA_MEASUREMENT_ID);
+	});
+
+	test("el consentimiento queda antes de cargar gtag.js", () => {
+		const source = buildGaBootstrap(GA_MEASUREMENT_ID);
+		const consentAt = source.indexOf("window.gtag('consent', 'default'");
+		const jsAt = source.indexOf("window.gtag('js', new Date())");
+		const srcAt = source.indexOf("googletagmanager.com/gtag/js");
+		assert.ok(consentAt >= 0);
+		assert.ok(jsAt > consentAt);
+		assert.ok(srcAt > jsAt);
+		assert.match(source, /"analytics_storage":"granted"/);
+		assert.equal(source.includes("gtag('config'"), false);
+		assert.equal(buildGaBootstrap("16454653289"), "");
 	});
 });

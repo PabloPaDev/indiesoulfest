@@ -1,9 +1,12 @@
 "use client";
 
-import { GoogleAnalytics } from "@next/third-parties/google";
+import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
+	GA_CONSENT_DENIED,
+	GA_CONSENT_GRANTED,
+	buildGaBootstrap,
 	getGaMeasurementId,
 	isGaMeasurementId,
 	sanitizeGaPagePath,
@@ -17,44 +20,31 @@ import {
 
 declare global {
 	interface Window {
+		dataLayer?: unknown[];
 		gtag?: (...args: unknown[]) => void;
+		__isfGaSrc?: boolean;
 	}
 }
 
 /**
- * GA4 vía `@next/third-parties/google`.
- * Solo monta tras consentimiento. El primer `page_view` lo envía
- * `GoogleAnalytics` (`gtag('config')`); las rutas siguientes se
- * registran con `gtag('config', …, { page_path })` sin duplicar el inicial.
+ * GA4 solo tras aceptar. El consentimiento entra en dataLayer antes de
+ * gtag.js; el page_view se envía después, cuando gtag ya existe.
  */
 export function IsfGoogleAnalytics() {
 	const gaId = getGaMeasurementId();
 	const pathname = usePathname();
 	const [allowed, setAllowed] = useState(false);
-	const skipInitialPageView = useRef(true);
+	const enabled = isGaMeasurementId(gaId);
 
 	useEffect(() => {
-		if (!isGaMeasurementId(gaId)) {
-			setAllowed(false);
-			return;
-		}
+		if (!enabled) return;
 
 		const sync = () => {
 			const ok = hasAcceptedAnalytics();
 			setAllowed(ok);
 			if (!ok) {
-				skipInitialPageView.current = true;
 				clearGaCookiesClient();
-				try {
-					window.gtag?.("consent", "update", {
-						analytics_storage: "denied",
-						ad_storage: "denied",
-						ad_user_data: "denied",
-						ad_personalization: "denied",
-					});
-				} catch {
-					// ignore
-				}
+				window.gtag?.("consent", "update", GA_CONSENT_DENIED);
 			}
 		};
 
@@ -66,47 +56,47 @@ export function IsfGoogleAnalytics() {
 			}
 			sync();
 		});
-	}, [gaId]);
+	}, [enabled]);
 
 	useEffect(() => {
-		if (!allowed || !isGaMeasurementId(gaId)) return;
-		try {
-			window.gtag?.("set", {
-				anonymize_ip: true,
+		if (!allowed || !enabled) return;
+		const path = sanitizeGaPagePath(pathname);
+		let cancelled = false;
+
+		const send = () => {
+			if (cancelled || typeof window.gtag !== "function") return false;
+			window.gtag("consent", "update", GA_CONSENT_GRANTED);
+			window.gtag("config", gaId, {
+				page_path: path,
+				page_location: `${window.location.origin}${path}`,
 				allow_google_signals: false,
 				allow_ad_personalization_signals: false,
 			});
-			window.gtag?.("consent", "update", {
-				analytics_storage: "granted",
-				ad_storage: "denied",
-				ad_user_data: "denied",
-				ad_personalization: "denied",
-			});
-		} catch {
-			// ignore
-		}
-	}, [allowed, gaId]);
+			return true;
+		};
 
-	useEffect(() => {
-		if (!allowed || !isGaMeasurementId(gaId)) return;
-		if (skipInitialPageView.current) {
-			skipInitialPageView.current = false;
-			return;
+		if (send()) {
+			return () => {
+				cancelled = true;
+			};
 		}
-		const pagePath = sanitizeGaPagePath(pathname);
-		try {
-			window.gtag?.("config", gaId, {
-				page_path: pagePath,
-				anonymize_ip: true,
-				allow_google_signals: false,
-				allow_ad_personalization_signals: false,
-			});
-		} catch {
-			// ignore
-		}
-	}, [allowed, gaId, pathname]);
 
-	if (!allowed || !isGaMeasurementId(gaId)) return null;
+		const timer = window.setInterval(() => {
+			if (send()) window.clearInterval(timer);
+		}, 50);
+		const stop = window.setTimeout(() => window.clearInterval(timer), 8000);
+		return () => {
+			cancelled = true;
+			window.clearInterval(timer);
+			window.clearTimeout(stop);
+		};
+	}, [allowed, enabled, gaId, pathname]);
 
-	return <GoogleAnalytics gaId={gaId} />;
+	if (!allowed || !enabled) return null;
+
+	return (
+		<Script id="isf-ga-bootstrap" strategy="afterInteractive">
+			{buildGaBootstrap(gaId)}
+		</Script>
+	);
 }
