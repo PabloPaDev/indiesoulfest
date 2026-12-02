@@ -54,6 +54,18 @@ export type FestivalSponsorPartner = {
 
 export const festivalSponsorPartners: readonly FestivalSponsorPartner[] = [
 	{
+		id: "games-4-players",
+		name: "Games 4 Players",
+		logo: {
+			src: "/collaborators/games-4-players.png",
+			width: 596,
+			height: 147,
+			crop: { x: 0, y: 0, width: 596, height: 147 },
+			frameWidth: "clamp(140px, 18vw, 220px)",
+		},
+		profileUrl: "https://games4players.com/",
+	},
+	{
 		id: "valencia-game-city",
 		name: "València Game City",
 		logo: {
