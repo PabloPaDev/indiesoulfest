@@ -23,9 +23,9 @@ export function CookieNoticeControls() {
 
 	const status =
 		consent === COOKIE_CONSENT_ACCEPTED
-			? "Has aceptado las cookies analíticas."
+			? "Has aceptado las cookies analíticas de Google."
 			: consent === COOKIE_CONSENT_REJECTED
-				? "Has rechazado las cookies analíticas."
+				? "Has rechazado las cookies analíticas de Google."
 				: "Aún no has elegido. El banner aparece al visitar el sitio.";
 
 	return (

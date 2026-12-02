@@ -12,7 +12,7 @@ export default function PrivacyPage() {
 	return (
 		<LegalPage
 			title="Privacidad"
-			updated="30 de noviembre de 2026"
+			updated="2 de diciembre de 2026"
 			activeHref="/privacidad"
 		>
 			<LegalSection title="1. Responsable">
@@ -59,6 +59,15 @@ export default function PrivacyPage() {
 						festival, y el resto de datos de cuenta en PlayNotes conforme a su
 						propia política de privacidad.
 					</li>
+					<li>
+						Datos agregados de audiencia con Vercel Web Analytics, sin cookies
+						de seguimiento: la ruta visitada (sin parámetros ni anclas), la
+						página de origen, el tipo de dispositivo, el navegador y una
+						ubicación aproximada. La visita se distingue con un hash de la
+						petición que se descarta a las 24 horas. No se guarda la dirección
+						IP ni un identificador en el navegador, y no se sigue a la misma
+						persona entre sitios ni de un día para otro.
+					</li>
 				</ul>
 			</LegalSection>
 
@@ -74,16 +83,29 @@ export default function PrivacyPage() {
 						(wishlist, biblioteca u otras funciones de esa plataforma).
 					</li>
 					<li>Mantener la seguridad y el rendimiento del sitio.</li>
+					<li>
+						Conocer, de forma agregada, qué páginas del festival se visitan.
+					</li>
 				</ul>
 			</LegalSection>
 
 			<LegalSection title="4. Base jurídica">
 				<p>
 					El tratamiento se basa, según el caso, en el interés legítimo de
-					ofrecer el festival digital, en la ejecución de medidas
-					precontractuales o de servicio cuando usas funciones de cuenta, y en
-					tu consentimiento cuando sea necesario (por ejemplo, cookies
-					analíticas de Google Analytics o cookies de terceros embebidos).
+					ofrecer el festival digital y de medir su audiencia de forma agregada,
+					en la ejecución de medidas de servicio cuando usas funciones de cuenta,
+					y en tu consentimiento cuando sea necesario (cookies analíticas de
+					Google Analytics o cookies de terceros embebidos).
+				</p>
+				<p>
+					Vercel Web Analytics no instala cookies ni lee información guardada en
+					el dispositivo. Por eso no depende del banner: la base es el interés
+					legítimo de conocer el uso agregado del festival. Puedes oponerte
+					escribiendo a{" "}
+					<a href={`mailto:${siteConfig.contactEmail}`}>
+						{siteConfig.contactEmail}
+					</a>
+					. Las cookies de Google Analytics solo se activan si pulsas «Aceptar».
 				</p>
 			</LegalSection>
 
@@ -93,20 +115,31 @@ export default function PrivacyPage() {
 					y operación. La lista local permanece en tu dispositivo hasta que la
 					borres. La reseña publicada permanece en el festival hasta que la
 					borres desde el mismo navegador. Las cookies de sesión con PlayNotes
-					caducan según su vigencia o al cerrar sesión. Las cookies analíticas,
-					si las aceptaste, siguen la retención configurada en Google Analytics
-					hasta que retires el consentimiento o las borres.
+					caducan según su vigencia o al cerrar sesión. Las cookies analíticas
+					de Google, si las aceptaste, siguen la retención configurada en
+					Google Analytics hasta que retires el consentimiento o las borres. La
+					medición de Vercel no deja cookies: el hash de la visita se descarta
+					a las 24 horas y, antes de enviar la ruta, se quitan los parámetros y
+					las anclas de la URL.
 				</p>
 			</LegalSection>
 
 			<LegalSection title="6. Destinatarios">
 				<p>
 					Pueden intervenir proveedores de alojamiento y CDN (actualmente
-					Vercel) estrictamente necesarios para operar el sitio. Si aceptas
-					cookies analíticas, Google (Analytics 4) trata datos de uso agregados
-					conforme a su política. Los enlaces a Steam, itch.io, YouTube u otros
-					servicios implican que esos terceros traten datos bajo sus propias
-					políticas cuando interactúas con ellos.
+					Vercel) estrictamente necesarios para operar el sitio. Vercel también
+					trata la medición agregada de Web Analytics, sin cookies, conforme a{" "}
+					<a
+						href="https://vercel.com/docs/analytics/privacy-policy"
+						rel="noopener noreferrer"
+						target="_blank"
+					>
+						su información de privacidad
+					</a>
+					. Si aceptas cookies analíticas, Google (Analytics 4) trata datos de
+					uso agregados conforme a su política. Los enlaces a Steam, itch.io,
+					YouTube u otros servicios implican que esos terceros traten datos bajo
+					sus propias políticas cuando interactúas con ellos.
 				</p>
 				<p>
 					PlayNotes es un destinatario relevante si usas login o guardado de

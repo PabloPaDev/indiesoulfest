@@ -309,7 +309,7 @@ export default function IndieSoulLanding() {
 
       {notOpen ? <FestivalNotOpenDialog onClose={() => setNotOpen(false)} /> : null}
 
-      <a href="#behind-title" className={styles.scrollCue}>
+      <a href="#landing-after" className={styles.scrollCue}>
         <span className={styles.scrollCueLabel}>DESCUBRE QUIÉN Y POR QUÉ SE HACE</span>
         <span className={styles.scrollCueMark} aria-hidden="true" />
       </a>

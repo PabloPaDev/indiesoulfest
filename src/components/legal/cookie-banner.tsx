@@ -38,7 +38,9 @@ export function CookieBanner() {
 					Usamos cookies técnicas necesarias para la sesión con PlayNotes y
 					almacenamiento local para tu lista del festival. Si aceptas, también
 					cookies analíticas (Google Analytics) para medir el uso de forma
-					agregada. No usamos cookies de publicidad. Más detalle en la{" "}
+					agregada. No usamos cookies de publicidad. La medición de Vercel Web
+					Analytics no instala cookies y no depende de esta elección. Más
+					detalle en la{" "}
 					<Link href="/cookies" className={styles.link}>
 						política de cookies
 					</Link>{" "}

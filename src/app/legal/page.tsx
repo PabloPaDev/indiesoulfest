@@ -12,7 +12,7 @@ export default function LegalNoticePage() {
 	return (
 		<LegalPage
 			title="Aviso legal"
-			updated="24 de noviembre de 2026"
+			updated="30 de noviembre de 2026"
 			activeHref="/legal"
 		>
 			<LegalSection title="1. Titular del sitio">

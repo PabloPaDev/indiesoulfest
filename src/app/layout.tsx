@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IsfGoogleAnalytics } from "@/components/analytics/IsfGoogleAnalytics";
+import { IsfVercelAnalytics } from "@/components/analytics/IsfVercelAnalytics";
 import { CookieBanner } from "@/components/legal/cookie-banner";
 import { TransitionProvider } from "@/components/transition/transition-provider";
 import { siteConfig } from "@/config/site";
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 				<TransitionProvider>{children}</TransitionProvider>
 				<CookieBanner />
 				<IsfGoogleAnalytics />
+				<IsfVercelAnalytics />
 			</body>
 		</html>
 	);

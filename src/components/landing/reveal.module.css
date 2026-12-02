@@ -25,3 +25,25 @@
 		transform: none;
 	}
 }
+
+@media (min-width: 901px) and (max-height: 1080px) {
+	@supports (animation-timeline: view()) {
+		@media (prefers-reduced-motion: no-preference) {
+			.reveal {
+				/* Menos desplazamiento en portátil: evita que el titular “suba” cortado. */
+				animation-range: entry 0% entry 35%;
+			}
+		}
+	}
+
+	@keyframes isf-reveal {
+		from {
+			opacity: 0;
+			transform: translateY(28px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+}

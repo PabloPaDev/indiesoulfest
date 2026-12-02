@@ -13,7 +13,7 @@ export default function CookiesPage() {
 	return (
 		<LegalPage
 			title="Cookies"
-			updated="1 de diciembre de 2026"
+			updated="2 de diciembre de 2026"
 			activeHref="/cookies"
 		>
 			<LegalSection title="1. Qué son">
@@ -30,7 +30,8 @@ export default function CookiesPage() {
 					<strong>técnicos / necesarios</strong> para operar el festival y, solo
 					si das tu consentimiento, cookies{" "}
 					<strong>analíticas</strong> de Google Analytics 4. No instalamos
-					cookies propias de publicidad.
+					cookies propias de publicidad. La medición de audiencia de Vercel Web
+					Analytics no usa cookies y no depende de esa elección.
 				</p>
 				<ul>
 					<li>
@@ -47,11 +48,19 @@ export default function CookiesPage() {
 						tu elección de consentimiento de cookies.
 					</li>
 					<li>
-						<strong>Analítica (opcional):</strong> si aceptas, Google Analytics
-						4 (gtag) mide visitas y navegación entre páginas de forma agregada
-						(cookies <code>_ga</code> / <code>_ga_*</code>). IP anonimizada; sin
-						señales publicitarias de Google. Puedes rechazarlas o retirar el
-						consentimiento en cualquier momento.
+						<strong>Analítica con cookies (opcional):</strong> si aceptas,
+						Google Analytics 4 (gtag) mide visitas y navegación entre páginas de
+						forma agregada (cookies <code>_ga</code> / <code>_ga_*</code>). IP
+						anonimizada; sin señales publicitarias de Google. Puedes rechazarlas
+						o retirar el consentimiento en cualquier momento.
+					</li>
+					<li>
+						<strong>Audiencia sin cookies:</strong> Vercel Web Analytics mide
+						visitas agregadas sin instalar cookies ni leer identificadores del
+						navegador. Registra la ruta (sin parámetros ni anclas), el origen de
+						la visita, el dispositivo y una ubicación aproximada. El hash de la
+						visita caduca a las 24 horas. Es independiente de «Aceptar» y
+						«Rechazar», que solo afectan a Google Analytics.
 					</li>
 					<li>
 						<strong>Proveedores embebidos:</strong> al reproducir tráilers de
@@ -64,18 +73,21 @@ export default function CookiesPage() {
 			<LegalSection title="3. Finalidad">
 				<p>
 					Operar el festival, recordar tu selección local, permitir el acceso
-					autenticado vía PlayNotes y, con tu consentimiento, entender el uso
-					del sitio de forma agregada. El alojamiento (Vercel) puede generar
-					registros técnicos de seguridad y funcionamiento.
+					autenticado vía PlayNotes y entender el uso del sitio de forma
+					agregada: con tu consentimiento, mediante las cookies de Google
+					Analytics; y, sin cookies, mediante Vercel Web Analytics. El
+					alojamiento (Vercel) puede generar además registros técnicos de
+					seguridad y funcionamiento.
 				</p>
 			</LegalSection>
 
 			<LegalSection title="4. Base y consentimiento">
 				<p>
 					Las cookies técnicas son necesarias para las funciones que elijas
-					(sesión y seguridad). Las cookies analíticas solo se cargan si pulsas
-					«Aceptar» en el banner o aquí abajo. «Rechazar» las bloquea y puedes
-					cambiar de opinión en cualquier momento.
+					(sesión y seguridad). Las cookies analíticas de Google solo se cargan
+					si pulsas «Aceptar» en el banner o aquí abajo. «Rechazar» las bloquea
+					y puedes cambiar de opinión en cualquier momento. Esa elección no
+					activa ni detiene Vercel Web Analytics, porque no instala cookies.
 				</p>
 				<CookieNoticeControls />
 			</LegalSection>

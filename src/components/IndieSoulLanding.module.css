@@ -726,15 +726,17 @@
 
 }
 
-/* Portátil y viewports bajos: la composición de escritorio no cabe y se solapa. */
+/* Portátil / viewport bajo: una sola pantalla, sin recortar pie ni cue. */
 @media (min-width: 901px) and (max-width: 1680px),
 	(min-width: 901px) and (max-height: 1080px) {
 	.page {
 		zoom: 1;
 		min-height: 100svh;
-		height: auto;
-		padding-top: clamp(8px, 1.4vh, 16px);
-		padding-bottom: 30px;
+		height: 100svh;
+		max-height: 100svh;
+		overflow: hidden;
+		padding-top: clamp(6px, 1vh, 12px);
+		padding-bottom: 2.75rem;
 		justify-content: flex-start;
 	}
 
@@ -748,13 +750,14 @@
 	}
 
 	.header {
-		gap: clamp(12px, 1.6vw, 24px);
-		padding-inline: clamp(20px, 2.6vw, 48px);
+		gap: clamp(10px, 1.4vw, 20px);
+		padding-inline: clamp(18px, 2.4vw, 40px);
+		flex: 0 0 auto;
 	}
 
 	.organizers,
 	.date {
-		font-size: clamp(12px, 1.05vw, 16px);
+		font-size: clamp(11px, 1vw, 15px);
 	}
 
 	.main {
@@ -765,35 +768,39 @@
 		width: 100%;
 		max-width: none;
 		transform: none;
-		padding-inline: clamp(20px, 2.6vw, 48px);
+		padding-inline: clamp(18px, 2.4vw, 40px);
+	}
+
+	.titleArea {
+		flex: 0 0 auto;
 	}
 
 	.title {
-		font-size: clamp(92px, 11.4vw, 172px);
-		line-height: 0.8;
-		padding-top: 0.16em;
+		font-size: clamp(72px, 8.8vw, 132px);
+		line-height: 0.78;
+		padding-top: 0.12em;
 	}
 
 	.title span:nth-child(2) {
-		margin-top: 0.03em;
+		margin-top: 0.02em;
 	}
 
 	.stripes {
 		right: 0;
-		top: 0.08em;
-		font-size: clamp(28px, 3.6vw, 56px);
+		top: 0.06em;
+		font-size: clamp(22px, 2.8vw, 44px);
 	}
 
 	.heroBody {
 		flex: 1 1 auto;
 		min-height: 0;
-		grid-template-columns: minmax(260px, 0.36fr) minmax(0, 0.64fr);
-		grid-template-rows: auto auto auto;
-		column-gap: clamp(16px, 2vw, 36px);
-		row-gap: clamp(8px, 1.2vh, 14px);
-		margin-top: clamp(20px, 2.4vh, 32px);
+		grid-template-columns: minmax(220px, 0.34fr) minmax(0, 0.66fr);
+		grid-template-rows: minmax(0, 1fr) auto auto;
+		column-gap: clamp(12px, 1.6vw, 28px);
+		row-gap: clamp(4px, 0.8vh, 10px);
+		margin-top: clamp(6px, 1.2vh, 14px);
 		align-items: start;
-		align-content: start;
+		align-content: stretch;
 	}
 
 	.intro {
@@ -805,40 +812,42 @@
 	}
 
 	.tagline {
-		border-left-width: 5px;
-		padding-left: 14px;
-		font-size: clamp(20px, 1.9vw, 30px);
+		border-left-width: 4px;
+		padding-left: 12px;
+		font-size: clamp(17px, 1.55vw, 24px);
+		line-height: 1.1;
 	}
 
 	.description {
-		max-width: 34ch;
-		margin: 12px 0 18px;
-		font-size: clamp(15px, 1.25vw, 19px);
-		line-height: 1.35;
+		max-width: 32ch;
+		margin: 8px 0 12px;
+		font-size: clamp(13px, 1.1vw, 16px);
+		line-height: 1.3;
 	}
 
 	.primaryButton {
-		min-height: 54px;
-		padding: 12px 18px;
-		font-size: clamp(15px, 1.3vw, 20px);
-		gap: 14px;
+		min-height: 44px;
+		padding: 10px 14px;
+		font-size: clamp(13px, 1.15vw, 17px);
+		gap: 10px;
 	}
 
 	.consoleColumn {
 		grid-column: 2;
 		grid-row: 1 / 3;
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		justify-content: flex-end;
-		align-self: start;
+		align-self: stretch;
 		min-width: 0;
 		min-height: 0;
-		margin-top: -12px;
+		margin-top: 0;
 		transform: none;
 	}
 
 	.consoleWrap {
-		width: min(100%, calc(46svh * 960 / 497));
+		width: min(100%, calc(38svh * 960 / 497));
+		max-height: 38svh;
 		aspect-ratio: 960 / 497;
 		height: auto;
 		margin: 0 0 0 auto;
@@ -853,21 +862,22 @@
 		grid-row: 2;
 		align-self: start;
 		order: 0;
-		max-width: min(100%, 480px);
+		max-width: min(100%, 380px);
 		margin: 0;
-		gap: 10px;
+		gap: 6px;
 	}
 
 	.speechBubble {
-		padding: 10px 12px;
+		padding: 8px 10px;
 	}
 
 	.speechText {
-		font-size: clamp(13px, 1.05vw, 16px);
+		font-size: clamp(12px, 0.95vw, 14px);
+		line-height: 1.3;
 	}
 
 	.playnocitoImg {
-		width: clamp(84px, 8vw, 124px);
+		width: clamp(64px, 6.5vw, 96px);
 	}
 
 	.footer {
@@ -877,19 +887,67 @@
 		width: 100%;
 		max-width: none;
 		display: block;
-		margin: -8px 0 0;
+		margin: 0;
 		padding-top: 0;
-		font-size: clamp(13px, 1.25vw, 18px);
-		letter-spacing: 0.1em;
+		font-size: clamp(12px, 1.1vw, 16px);
+		letter-spacing: 0.08em;
 	}
 
 	.scrollCue {
-		bottom: 6px;
-		gap: 4px;
+		bottom: 0.45rem;
+		gap: 3px;
+		z-index: 6;
 	}
 
 	.scrollCueLabel {
-		font-size: clamp(11px, 0.9vw, 13px);
-		letter-spacing: 0.12em;
+		font-size: clamp(10px, 0.85vw, 12px);
+		letter-spacing: 0.1em;
+	}
+}
+
+/* Hueco para el aviso de cookies fijo (no tapa el cue). */
+:global(body:has([data-isf-cookie-banner])) .page {
+	padding-bottom: 5.5rem;
+}
+
+:global(body:has([data-isf-cookie-banner])) .scrollCue {
+	bottom: 3.6rem;
+}
+
+@media (min-width: 901px) and (max-height: 820px) {
+	.page {
+		padding-bottom: 2.4rem;
+	}
+
+	:global(body:has([data-isf-cookie-banner])) .page {
+		padding-bottom: 5rem;
+	}
+
+	.title {
+		font-size: clamp(60px, 7.5vw, 100px);
+	}
+
+	.consoleWrap {
+		width: min(100%, calc(32svh * 960 / 497));
+		max-height: 32svh;
+	}
+
+	.playnocitoImg {
+		width: clamp(52px, 5.5vw, 78px);
+	}
+
+	.tagline {
+		font-size: clamp(15px, 1.35vw, 20px);
+	}
+
+	.description {
+		margin: 6px 0 8px;
+		font-size: 13px;
+	}
+
+	.primaryButton {
+		min-height: 40px;
+		padding: 8px 12px;
+		font-size: 13px;
 	}
 }

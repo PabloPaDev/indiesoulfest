@@ -18,6 +18,7 @@
 }
 
 .behindLayer {
+	scroll-margin-top: 0;
 	background-color: #f5f0e5;
 	background-image:
 		linear-gradient(to right, #3e3b3318 1px, transparent 1px),
