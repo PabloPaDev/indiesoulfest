@@ -13,19 +13,8 @@ export type FestivalCompanion = {
 	url: string;
 };
 
-export const festivalCompanions: FestivalCompanion[] = [
-	{
-		id: "visual-novel-universe",
-		trelloLabel: "Visual Novel Universe",
-		kind: "tool",
-		title: "Visual Novel Universe",
-		studio: null,
-		shortDescription:
-			"Plataforma web para crear y jugar novelas visuales sin programar: editor visual, mapa de decisiones y comunidad en un solo lugar. No forma parte del catálogo de videojuegos del festival.",
-		coverImage: "https://visualnoveluniverse.com/og-image.jpg",
-		url: "https://visualnoveluniverse.com/es-ES",
-	},
-];
+/** Companions activos (vacío: Visual Novel Universe pasó al catálogo). */
+export const festivalCompanions: FestivalCompanion[] = [];
 
 /** @deprecated Usar festivalCompanions */
 export const festivalExclusions = festivalCompanions.map((item) => ({
