@@ -208,8 +208,8 @@ export const festivalCatalog: FestivalGame[] = [
 		demoUrl: "https://store.steampowered.com/app/5396140/",
 		demoStore: "steam",
 		steamAppId: 3776070,
-		playnotesGameId: "82ceb0c7-ebc5-4dea-98ce-59e2816d9400",
-		igdbId: 349539,
+		playnotesGameId: "0eac5908-bb67-4e3f-acac-df77e06708d5",
+		igdbId: 355058,
 	},
 	{
 		id: "dylios-adventures",

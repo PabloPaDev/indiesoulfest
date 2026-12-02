@@ -85,13 +85,13 @@
     {
       "festivalId": "noctheria",
       "name": "Noctheria",
-      "playnotesGameId": "82ceb0c7-ebc5-4dea-98ce-59e2816d9400",
-      "igdbId": 349539,
+      "playnotesGameId": "0eac5908-bb67-4e3f-acac-df77e06708d5",
+      "igdbId": 355058,
       "steamAppId": 3776070,
       "dataSource": "playnotes_existing",
       "verificationStatus": "verified_existing",
-      "notes": "Existía en PlayNotes (igdb_id=349539).",
-      "fichaPath": "/game/349539"
+      "notes": "Corregido: antes apuntaba a Velcira Chronicles (igdb_id=349539 / UUID 82ceb0c7-…). Ficha real Noctheria en PlayNotes: igdb_id=355058.",
+      "fichaPath": "/game/355058"
     },
     {
       "festivalId": "dylios-adventures",
