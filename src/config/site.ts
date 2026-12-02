@@ -18,6 +18,7 @@ export const siteConfig = {
 	organizers: "CarlosEdit.tv y PlayNotes",
 	designer: "edithmt_design",
 	sponsor: "Games 4 Players",
+	sponsorUrl: "https://games4players.com/",
 	contactEmail: "carlosedittv@gmail.com",
 	instagram: {
 		playnotes: {

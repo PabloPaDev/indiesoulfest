@@ -132,7 +132,15 @@ export function PosterExperience() {
 					<div className="flex flex-col gap-2 font-text text-sm leading-none tracking-[0.08em] uppercase sm:flex-row sm:items-center sm:justify-between sm:gap-6">
 						<p>Demos de más de 25 estudios / Sin IA generativa</p>
 						<p className="sm:border-l sm:border-ink sm:pl-6">
-							Patrocinado por: {siteConfig.sponsor}
+							Patrocinado por:{" "}
+							<a
+								href={siteConfig.sponsorUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="underline underline-offset-2"
+							>
+								{siteConfig.sponsor}
+							</a>
 						</p>
 					</div>
 				</footer>

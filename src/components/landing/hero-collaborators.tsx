@@ -96,7 +96,6 @@ export function HeroCollaborators({ gamesCount }: HeroCollaboratorsProps) {
 				<div className={styles.column}>
 					<p className={styles.label}>PATROCINADOR</p>
 					<div className={styles.sponsors}>
-						<p className={styles.value}>GAMES 4 PLAYERS</p>
 						{festivalSponsorPartners.map((partner) => (
 							<a
 								key={partner.id}
