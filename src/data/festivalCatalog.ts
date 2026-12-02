@@ -4,8 +4,8 @@ import type { FestivalGame } from "@/types/festival-game";
  * Catálogo editorial Indie Soul Fest 2026.
  * Fuentes: Steam Store API (ES) e itch.io oficial. Sin materiales inventados.
  * La selección nacional (slots 1–42) y la internacional (`international: true`)
- * se mantienen diferenciadas; Visual Novel Universe no es un videojuego del
- * catálogo (ver festivalNotes.ts).
+ * se mantienen diferenciadas. Visual Novel Universe (slot 46) es ficha nacional
+ * adicional fuera del cupo de 42 demos; aún sin UUID PlayNotes.
  */
 export const festivalCatalog: FestivalGame[] = [
 	{
@@ -1335,6 +1335,40 @@ export const festivalCatalog: FestivalGame[] = [
 		steamAppId: 3002550,
 		playnotesGameId: "1cd6311a-8add-403d-825f-daaf37c6f491",
 		igdbId: 347848,
+	},
+	{
+		id: "visual-novel-universe",
+		slot: 46,
+		published: true,
+		status: "ready",
+		pendingReason: null,
+		title: "Visual Novel Universe",
+		studio: "TADA STUDIOS / Visual Novel Universe",
+		shortDescription:
+			"Crea tus propias novelas visuales con un editor de nodos sin código y compártelas en una comunidad donde otros jugadores descubren y juegan historias de creadores independientes.",
+		coverImage:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5125540/f84e5e0ca3b7a83fa09c8eaccc5294c3511c0e96/header.jpg?t=1793879438",
+		logoImage: null,
+		libraryCapsule: null,
+		libraryHero: null,
+		mainCapsule:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5125540/a6ee487de923a8279f48a5321751e76ea8012bd9/capsule_616x353.jpg?t=1793879438",
+		screenshots: [
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5125540/cfbfebc0eeae59b3b209848b54885a3eb75c922e/ss_cfbfebc0eeae59b3b209848b54885a3eb75c922e.600x338.jpg?t=1793879438",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5125540/6c91c8d8fbf54c08c886a9e77717acee60b7f170/ss_6c91c8d8fbf54c08c886a9e77717acee60b7f170.600x338.jpg?t=1793879438",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5125540/403fcc844a4204991df7983ef71231eecf92b6fe/ss_403fcc844a4204991df7983ef71231eecf92b6fe.600x338.jpg?t=1793879438",
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5125540/3cdeb91b541581263a529d01ef36ce08100eeae0/ss_3cdeb91b541581263a529d01ef36ce08100eeae0.600x338.jpg?t=1793879438",
+		],
+		trailerUrl:
+			"https://video.akamai.steamstatic.com/store_trailers/5125540/1005616598/6317ea876dc9afc53fa499d4f60bfa7708de2396/1791288569/hls_264_master.m3u8?t=1793698301",
+		trailerPoster:
+			"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/257446235/bd4c0b2d029522f5fcbdb0df0ff6a95ea4384e9d/movie_600x337.jpg?t=1793698301",
+		storeUrl: "https://store.steampowered.com/app/5125540/",
+		demoUrl: null,
+		demoStore: null,
+		steamAppId: 5125540,
+		playnotesGameId: null,
+		igdbId: null,
 	},
 ];
 

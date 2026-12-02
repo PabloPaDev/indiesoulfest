@@ -38,9 +38,10 @@ describe("playnotes uuid sync", () => {
 
 	test("todos los juegos del catálogo son sincronizables por UUID", () => {
 		const audit = auditFestivalIgdbIds();
-		assert.equal(audit.total, 45);
+		assert.equal(audit.total, 46);
 		assert.equal(audit.syncable.length, 45);
-		assert.equal(audit.unsyncable.length, 0);
+		assert.equal(audit.unsyncable.length, 1);
+		assert.equal(audit.unsyncable[0]?.id, "visual-novel-universe");
 		assert.ok(audit.valid.length >= 30);
 		const sample = audit.syncable.find((row) => row.id === "the-sample");
 		const carmina = audit.syncable.find((row) => row.id === "carmina");
