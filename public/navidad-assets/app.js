@@ -4090,17 +4090,20 @@ function Q(k){
 let j={classic:["#1FAA6A","#1cbd62"],winter:["#247b86","#d4eade"],magic:["#56419b","#a0a9ea"]},ge="classic";function ue(k){j[k]&&k!==ge&&(ge=k,m.recolor(...j[k]))}Q(6),i.querySelector("#reset").onclick=()=>{c.position.set(13,5.3,31),h.target.set(0,.3,0),h.update()},i.querySelector("#spin").onclick=k=>{h.autoRotate=!h.autoRotate,k.currentTarget.setAttribute("aria-pressed",String(h.autoRotate)),k.currentTarget.textContent=h.autoRotate?"Pausar giro":"Giro autom\xE1tico"},h.autoRotateSpeed=.9;let _e=[];for(let k=0;k<170;k++)_e.push((n()-.5)*35,(n()-.5)*25,(n()-.5)*25);let Be=new gt;Be.setAttribute("position",new Ke(_e,3));let Fe=new Qi(Be,new pi({color:"#e7f2e7",size:.105,map:b,transparent:!0,opacity:.45,depthWrite:!1}));s.add(Fe);let E=new Wo(l);E.addPass(new Xo(s,c));let _=new xs(new $(320,400),.32,.38,1.8);E.addPass(_),E.addPass(new qo);function B(){let k=e.clientWidth,ee=e.clientHeight;o(k,ee),c.aspect=k/ee,c.updateProjectionMatrix(),l.setSize(k,ee,!1),E.setSize(k,ee)}let Z=new ResizeObserver(B);Z.observe(e),B();let re={count:m.group.userData.count};window.previewInfo=re;let J=!1,Ae=0,pe=0,Te=!1;function we(k){Te||(pe=requestAnimationFrame(we),!(document.hidden||J&&i.querySelector("dialog[open]")||k-Ae<32)&&(Ae=k,h.update(),qe.rotation.y=Math.sin(k*65e-5)*.25,Fe.position.y=Math.sin(k*2e-4)*.6,E.render(),J||(J=!0,e.dataset.ready="true",i.querySelector("#loading").hidden=!0)))}function capture(){
  const output=document.createElement("canvas");output.width=1080;output.height=1120;
  const ctx=output.getContext("2d");if(!ctx)throw Error("No se pudo crear la imagen");
- const oldPosition=c.position.clone(),oldTarget=h.target.clone(),oldAspect=c.aspect,oldSize=l.getSize(new $()),oldRatio=l.getPixelRatio(),oldAuto=h.autoRotate;
+ const oldPosition=c.position.clone(),oldTarget=h.target.clone(),oldAspect=c.aspect,oldSize=l.getSize(new $()),oldRatio=l.getPixelRatio(),oldAuto=h.autoRotate,oldBackground=s.background,oldSnow=Fe.visible,oldTopperRotation=qe.rotation.y;
  try{
   h.autoRotate=false;c.position.set(13,5.3,31);h.target.set(0,.3,0);c.aspect=1080/1120;c.updateProjectionMatrix();c.lookAt(h.target);
-  l.setPixelRatio(1);E.setPixelRatio(1);l.setSize(1080,1120,false);E.setSize(1080,1120);o(1080,1120);E.render();
+  // Capture uses a dedicated neutral matte; restore the current view afterward.
+  s.background=new Ie("#eee9dd");Fe.visible=false;qe.rotation.y=0;
+  l.setPixelRatio(1);E.setPixelRatio(1);l.setSize(1080,1120,false);E.setSize(1080,1120);E.render();
   ctx.drawImage(l.domElement,0,0,1080,1120);return output;
  }finally{
+  s.background=oldBackground;Fe.visible=oldSnow;qe.rotation.y=oldTopperRotation;
   c.position.copy(oldPosition);h.target.copy(oldTarget);c.aspect=oldAspect;c.updateProjectionMatrix();c.lookAt(oldTarget);
-  l.setPixelRatio(oldRatio);E.setPixelRatio(oldRatio);l.setSize(oldSize.x,oldSize.y,false);E.setSize(oldSize.x,oldSize.y);o(oldSize.x,oldSize.y);h.autoRotate=oldAuto;E.render();
+  l.setPixelRatio(oldRatio);E.setPixelRatio(oldRatio);l.setSize(oldSize.x,oldSize.y,false);E.setSize(oldSize.x,oldSize.y);h.autoRotate=oldAuto;E.render();
  }
 }
-return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,capture,dispose(){Te=!0,cancelAnimationFrame(pe),Z.disconnect(),h.dispose(),E.dispose(),l.dispose(),l.domElement.remove()}}}var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]);function W_(root){
+return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,capture,setVisitorMode(active){s.background=active?new Ie("#f4efe4"):a;Fe.visible=!active;},dispose(){Te=!0,cancelAnimationFrame(pe),Z.disconnect(),h.dispose(),E.dispose(),l.dispose(),l.domElement.remove()}}}var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]);function W_(root){
  const el=(selector)=>root.querySelector(selector);
  const view=el("#view"),modal=el("#modal"),status=el("#status"),heading=el("#tree-heading"),stage=el("#stage");
  const origin="/api/navidad",donation="https://www.buymeacoffee.com/playnotes";
@@ -4134,7 +4137,8 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
  }
  function show(next=mode){
   mode=next;root.dataset.mode=next;
-  if(next==="tree"){stage.after(heading);}else{stage.before(heading);}
+  const visitor=next==="tree"&&!state.owner&&!!state.tree;root.dataset.visitor=String(visitor);scene?.setVisitorMode(visitor);
+  if(next==="tree"&&!visitor){stage.after(heading);}else{stage.before(heading);}
   if(next==="home"){
    scene?.setTheme("classic");scene?.setDecorations("normal","star");scene?.setGifts(6);
    el("#heading").textContent="Tu árbol gamer";el("#subtitle").textContent="Esta Navidad, tus amigos pueden recomendarte videojuegos o dejarte un regalo de verdad.";
@@ -4151,10 +4155,10 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   scene?.setGifts(Array.isArray(tree.packages)&&tree.packages.length===count?tree.packages:count);
   el("#heading").textContent="El árbol de "+tree.name;
   let created="";if(tree.createdAt){const d=new Date(tree.createdAt);if(!isNaN(d.getTime()))created="Creado el "+d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});}
-  el("#subtitle").textContent=created||(state.owner?"Tu rincón navideño de videojuegos":"Déjale una sorpresa a "+tree.name);
-  const info='<div class="tree-summary"><strong>'+count+" "+(count===1?"regalo":"regalos")+' bajo el árbol</strong><p>'+countdown()+'</p>'+(count>36?'<p class="small">La maqueta muestra los primeros 36 regalos.</p>':"")+'</div>';
+  el("#subtitle").textContent=created||(state.owner?"Tu rincón navideño de videojuegos":"");
+  const info='<div class="tree-summary"><strong>'+count+" "+(visitor?(count===1?"videojuego":"videojuegos"):(count===1?"regalo":"regalos"))+' bajo el árbol</strong><p>'+countdown()+'</p>'+(count>36?'<p class="small">La maqueta muestra los primeros 36 regalos.</p>':"")+'</div>';
   if(state.owner)view.innerHTML=info+(state.unlocked?button("Abrir mis regalos","open"):"")+button("Compartir mi árbol","share")+button("Mi código de acceso","code","secondary")+button("Salir de mi árbol","logout","quiet");
-  else view.innerHTML=info+button("Dejar un regalo","gift")+button("Crea tu propio árbol","create","secondary")+button("Recuperar mi árbol","recover","quiet");
+  else view.innerHTML=info+'<div class="visitor-actions">'+button('Regala un juego<span style="display:block;font-size:13px;font-weight:400;line-height:1.35;margin-top:3px">Una recomendación o una clave, lo que te apetezca.</span>',"gift")+button("Crear mi árbol","create","secondary")+'</div>'+button("Recuperar mi árbol","recover","quiet");
  }
  async function request(action,data={}){
   const res=await fetch(origin,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({action,...data})});
@@ -4220,11 +4224,11 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   el("#package-caption").textContent=form.elements.shape.selectedOptions[0].textContent+" · "+form.elements.pattern.selectedOptions[0].textContent;
  }
  function gift(){
-  openModal("Deja un regalo",'<form id="gift-form"><label class="field">El videojuego<input name="game" maxlength="100" required autocomplete="off" placeholder="Busca un juego en PlayNotes…"></label><input type="hidden" name="gameId"><div id="game-results" class="game-results" aria-live="polite" hidden></div><label class="field">Dedicatoria<textarea name="message" maxlength="500" required placeholder="¿Por qué le recomiendas este juego?"></textarea></label><div class="gift-options"><label class="field">Tu nombre <span class="optional">(opcional)</span><input name="from" maxlength="40" placeholder="Anónimo"></label><label class="field">Tipo de regalo<select name="kind" id="gift-kind"><option value="recommendation">Recomendación</option><option value="key">Incluye una clave</option></select></label></div><div id="key-fields" hidden><label class="field">Plataforma<select name="platform"><option>Steam</option><option>PlayStation</option><option>Xbox / Microsoft Store</option><option>Nintendo eShop</option><option>GOG</option><option>Epic Games Store</option><option>EA app</option><option>Ubisoft Connect</option><option>Battle.net</option><option>itch.io</option><option>Otra</option></select></label><label class="field">Clave del juego<input name="key" maxlength="120" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX"></label><p class="small">Solo claves de juegos que tengas derecho a regalar. No introduzcas contraseñas.</p></div><fieldset class="wrap-options"><legend>¿Cómo quieres envolverlo?</legend><div class="wrap-editor"><div class="package-display"><div id="package-preview" data-shape="game" data-pattern="plain" aria-hidden="true"><div class="package-paper"><div class="package-ribbon"></div></div><div class="package-bow"><i></i><i></i></div></div><div id="package-caption" class="small center" aria-live="polite"></div></div><div class="wrap-fields"><label class="field">Forma<select name="shape"><option value="game">Carátula</option><option value="cube">Cubo</option><option value="tall">Alto</option><option value="wide">Ancho</option><option value="round">Redondo</option><option value="heart">Corazón</option></select></label><label class="field">Estampado<select name="pattern"><option value="plain">Liso</option><option value="stars">Estrellas</option><option value="dots">Puntos</option><option value="stripes">Rayas</option><option value="pixels">Píxeles</option><option value="snow">Nieve</option></select></label><div class="gift-options colors"><label class="field">Papel<input type="color" name="color" value="#a83e39"></label><label class="field">Lazo<input type="color" name="ribbon" value="#e5c16c"></label></div></div></div></fieldset><button type="submit" class="primary">Dejar mi regalo</button></form>');
+  openModal("Regala un juego",'<form id="gift-form"><label class="field">El videojuego<input name="game" maxlength="100" required autocomplete="off" placeholder="Busca un juego en PlayNotes…"></label><input type="hidden" name="gameId"><div id="game-results" class="game-results" aria-live="polite" hidden></div><label class="field">Dedicatoria<textarea name="message" maxlength="500" required placeholder="¿Por qué le recomiendas este juego?"></textarea></label><div class="gift-options"><label class="field">Tu nombre <span class="optional">(opcional)</span><input name="from" maxlength="40" placeholder="Anónimo"></label><label class="field">Tipo de regalo<select name="kind" id="gift-kind"><option value="recommendation">Recomendación</option><option value="key">Incluye una clave</option></select></label></div><div id="key-fields" hidden><label class="field">Plataforma<select name="platform"><option>Steam</option><option>PlayStation</option><option>Xbox / Microsoft Store</option><option>Nintendo eShop</option><option>GOG</option><option>Epic Games Store</option><option>EA app</option><option>Ubisoft Connect</option><option>Battle.net</option><option>itch.io</option><option>Otra</option></select></label><label class="field">Clave del juego<input name="key" maxlength="120" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX"></label><p class="small">Solo claves de juegos que tengas derecho a regalar. No introduzcas contraseñas.</p></div><fieldset class="wrap-options"><legend>¿Cómo quieres envolverlo?</legend><div class="wrap-editor"><div class="package-display"><div id="package-preview" data-shape="game" data-pattern="plain" aria-hidden="true"><div class="package-paper"><div class="package-ribbon"></div></div><div class="package-bow"><i></i><i></i></div></div><div id="package-caption" class="small center" aria-live="polite"></div></div><div class="wrap-fields"><label class="field">Forma<select name="shape"><option value="game">Carátula</option><option value="cube">Cubo</option><option value="tall">Alto</option><option value="wide">Ancho</option><option value="round">Redondo</option><option value="heart">Corazón</option></select></label><label class="field">Estampado<select name="pattern"><option value="plain">Liso</option><option value="stars">Estrellas</option><option value="dots">Puntos</option><option value="stripes">Rayas</option><option value="pixels">Píxeles</option><option value="snow">Nieve</option></select></label><div class="gift-options colors"><label class="field">Papel<input type="color" name="color" value="#a83e39"></label><label class="field">Lazo<input type="color" name="ribbon" value="#e5c16c"></label></div></div></div></fieldset><button type="submit" class="primary">Enviar mi regalo</button></form>');
   wireCatalog();updateGiftPreview();
  }
  function thanks(){
-  openModal("¡Gracias por dejar tu regalo!",'<div class="thanks-icon" aria-hidden="true">🎁</div><p class="center">Tu regalo ya está bajo el árbol de '+vs(state.tree.name)+'. '+(state.unlocked?"Ya puede abrirlo.":"Lo abrirá el 25 de diciembre.")+'</p>'+button("Crear mi propio árbol","create")+'<a class="secondary donation-link" href="'+donation+'" target="_blank" rel="noopener noreferrer">👾 Invítame a un DLC</a><p class="small center">Apoya este pequeño proyecto gratuito si te ha gustado.</p>'+button("Volver al árbol","close","quiet"));
+  openModal("¡Gracias por dejar tu regalo!",'<div class="thanks-icon" aria-hidden="true">🎁</div><p class="center">Tu regalo ya está bajo el árbol de '+vs(state.tree.name)+'. '+(state.unlocked?"Ya puede abrirlo.":"Lo abrirá el 25 de diciembre.")+'</p>'+button("Crear mi propio árbol","create")+'<a class="secondary donation-link" href="'+donation+'" target="_blank" rel="noopener noreferrer">🎮 Apoya el proyecto</a><p class="small center">Si te ha gustado esta iniciativa navideña, puedes ayudarme a seguir creando proyectos gratuitos como este.</p>'+button("Volver al árbol","close","quiet"));
  }
  function fontFamily(){return getComputedStyle(root).getPropertyValue("--font-kalam").trim()||"Kalam, cursive";}
  function grid(ctx,width,height){
@@ -4264,19 +4268,33 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3000);
    try{
     const response=await fetch(origin+"?tree="+encodeURIComponent(tree.id),{credentials:"same-origin",cache:"no-store",signal:controller.signal});
-    if(response.ok){const fresh=await response.json();if(fresh.tree?.id===tree.id&&modal.open&&preview.isConnected){state={...state,tree:fresh.tree};tree=state.tree;show("tree");}}
+    if(response.ok){const fresh=await response.json();if(fresh.tree?.id===tree.id&&modal.open&&preview.isConnected){state={...state,tree:fresh.tree,unlocked:typeof fresh.unlocked==="boolean"?fresh.unlocked:state.unlocked};tree=state.tree;show("tree");}}
    }catch{}finally{clearTimeout(timeout);}
    await document.fonts?.ready;
    if(!modal.open||!preview.isConnected)return;
-   const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext("2d");grid(ctx,1080,1920);
+   const kalam=fontFamily();
+   try{await Promise.all([document.fonts?.load("700 108px "+kalam,String(tree.name)),document.fonts?.load("400 48px "+kalam,"Se abren el 25 de diciembre")]);}catch{}
+   if(!modal.open||!preview.isConnected)return;
+   const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext("2d");
+   if(!ctx)throw Error("No se pudo crear la imagen");
+   const img=scene.capture();
+   // Sample the renderer's actual matte colour so there is no visible frame or seam.
+   const pixel=img.getContext("2d").getImageData(0,0,1,1).data;
+   ctx.fillStyle="rgb("+pixel[0]+","+pixel[1]+","+pixel[2]+")";ctx.fillRect(0,0,1080,1920);
+   ctx.drawImage(img,0,80,1080,1040,45,430,990,953.333333);
    ctx.textAlign="center";ctx.textBaseline="alphabetic";
-   ctx.fillStyle="#20382c";fit(ctx,"PlayNotes",850,62,"700","system-ui, sans-serif");ctx.fillText("PlayNotes",540,190);
-   const name="El árbol de "+tree.name;
-   fit(ctx,name,960,90,"700","system-ui, sans-serif");ctx.fillText(name,540,315);
-   const img=scene.capture();ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(35,365,1010,1047,34);else ctx.rect(35,365,1010,1047);ctx.clip();ctx.drawImage(img,35,365,1010,1047);ctx.restore();
+   const ink="#213b30",muted="#536752";
+   ctx.fillStyle=ink;fit(ctx,"PlayNotes",850,42,"700",kalam);ctx.fillText("PlayNotes",540,208);
+   fit(ctx,"El árbol de",920,83,"400",kalam);ctx.fillText("El árbol de",540,318);
+   fit(ctx,String(tree.name),930,108,"700",kalam);ctx.fillText(String(tree.name),540,424);
    const count=Number(tree.count)||0;
-   ctx.fillStyle="#20382c";fit(ctx,count+" "+(count===1?"regalo":"regalos")+" bajo el árbol",940,56,"700","system-ui, sans-serif");ctx.fillText(count+" "+(count===1?"regalo":"regalos")+" bajo el árbol",540,1500);
-   // Leave the lower safe area clear for the actual clickable Instagram link sticker.
+   const giftText=count===0?"Todavía no hay regalos.":count===1?"1 regalo bajo el árbol":count+" regalos bajo el árbol";
+   ctx.fillStyle=ink;fit(ctx,giftText,930,57,"700",kalam);ctx.fillText(giftText,540,1450);
+   const days=Math.max(0,Math.ceil((Date.parse("2026-12-24T23:00:00Z")-Date.now())/86400000));
+   const dateText=state.unlocked||days===0?"¡Ya es Navidad!":"Se abren el 25 de diciembre · "+days+" "+(days===1?"día":"días");
+   ctx.fillStyle=muted;fit(ctx,dateText,930,38,"400",kalam);ctx.fillText(dateText,540,1510);
+   ctx.fillStyle=ink;fit(ctx,"Déjame un videojuego aquí:",930,42,"700",kalam);ctx.fillText("Déjame un videojuego aquí:",540,1580);
+   // Keep the entire lower area empty for a real, clickable Instagram link sticker.
    const blob=await canvasBlob(canvas);if(!modal.open||!preview.isConnected)return;
    shareFile=new File([blob],"mi-arbol-gamer-playnotes.png",{type:"image/png"});
    const photo=document.createElement("img");photo.alt="El árbol de "+tree.name+" · "+count+" "+(count===1?"regalo":"regalos");photo.src=canvas.toDataURL("image/png");photo.draggable=true;photo.style.userSelect="auto";photo.style.webkitTouchCallout="default";photo.style.width="min(100%, 300px)";preview.replaceChildren(photo);
