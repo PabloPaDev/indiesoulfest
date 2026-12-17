@@ -132,3 +132,6 @@
 .pn-christmas .wrap-fields input[type="color"]{height:44px;width:100%;padding:4px}
 .pn-christmas .tree-summary{text-align:center}
 @media(min-width:700px){.pn-christmas .pn-main,.pn-christmas[data-visitor="true"] .pn-main{max-width:680px}}
+
+/* La fecha de creación es secundaria respecto al nombre de la chimenea. */
+.pn-christmas[data-mode="tree"] #subtitle{font-size:12px;line-height:1.35;color:#626957;margin-top:3px;margin-bottom:0}
