@@ -4089,14 +4089,29 @@ function Q(k){
 }
 let j={classic:["#1FAA6A","#1cbd62"],winter:["#247b86","#d4eade"],magic:["#56419b","#a0a9ea"]},ge="classic";function ue(k){j[k]&&k!==ge&&(ge=k,m.recolor(...j[k]))}Q(6),i.querySelector("#reset").onclick=()=>{c.position.set(13,5.3,31),h.target.set(0,.3,0),h.update()},i.querySelector("#spin").onclick=k=>{h.autoRotate=!h.autoRotate,k.currentTarget.setAttribute("aria-pressed",String(h.autoRotate)),k.currentTarget.textContent=h.autoRotate?"Pausar giro":"Giro autom\xE1tico"},h.autoRotateSpeed=.9;let _e=[];for(let k=0;k<170;k++)_e.push((n()-.5)*35,(n()-.5)*25,(n()-.5)*25);let Be=new gt;Be.setAttribute("position",new Ke(_e,3));let Fe=new Qi(Be,new pi({color:"#e7f2e7",size:.105,map:b,transparent:!0,opacity:.45,depthWrite:!1}));s.add(Fe);let E=new Wo(l);E.addPass(new Xo(s,c));let _=new xs(new $(320,400),.32,.38,1.8);E.addPass(_),E.addPass(new qo);function B(){let k=e.clientWidth,ee=e.clientHeight;o(k,ee),c.aspect=k/ee,c.updateProjectionMatrix(),l.setSize(k,ee,!1),E.setSize(k,ee)}let Z=new ResizeObserver(B);Z.observe(e),B();let re={count:m.group.userData.count};window.previewInfo=re;let J=!1,Ae=0,pe=0,Te=!1;function we(k){Te||(pe=requestAnimationFrame(we),!(document.hidden||J&&i.querySelector("dialog[open]")||k-Ae<32)&&(Ae=k,h.update(),qe.rotation.y=Math.sin(k*65e-5)*.25,Fe.position.y=Math.sin(k*2e-4)*.6,E.render(),J||(J=!0,e.dataset.ready="true",i.querySelector("#loading").hidden=!0)))}function capture(){
  const output=document.createElement("canvas");output.width=1080;output.height=1120;
- const ctx=output.getContext("2d");if(!ctx)throw Error("No se pudo crear la imagen");
+ const ctx=output.getContext("2d",{willReadFrequently:true});if(!ctx)throw Error("No se pudo crear la imagen");
+ const dark=document.createElement("canvas");dark.width=1080;dark.height=1120;
+ const darkCtx=dark.getContext("2d",{willReadFrequently:true});if(!darkCtx)throw Error("No se pudo crear la imagen");
  const oldPosition=c.position.clone(),oldTarget=h.target.clone(),oldAspect=c.aspect,oldSize=l.getSize(new $()),oldRatio=l.getPixelRatio(),oldAuto=h.autoRotate,oldBackground=s.background,oldSnow=Fe.visible,oldTopperRotation=qe.rotation.y;
  try{
   h.autoRotate=false;c.position.set(13,5.3,31);h.target.set(0,.3,0);c.aspect=1080/1120;c.updateProjectionMatrix();c.lookAt(h.target);
-  // Capture uses a dedicated neutral matte; restore the current view afterward.
-  s.background=new Ie("#eee9dd");Fe.visible=false;qe.rotation.y=0;
-  l.setPixelRatio(1);E.setPixelRatio(1);l.setSize(1080,1120,false);E.setSize(1080,1120);E.render();
-  ctx.drawImage(l.domElement,0,0,1080,1120);return output;
+  Fe.visible=false;qe.rotation.y=0;
+  l.setPixelRatio(1);E.setPixelRatio(1);l.setSize(1080,1120,false);E.setSize(1080,1120);
+  // Capture the same camera and geometry against two mattes to recover the foreground alpha,
+  // even when the WebGL post-processing pipeline does not preserve transparency.
+  s.background=new Ie("#eee9dd");E.render();ctx.drawImage(l.domElement,0,0,1080,1120);
+  s.background=new Ie("#000000");E.render();darkCtx.drawImage(l.domElement,0,0,1080,1120);
+  const light=ctx.getImageData(0,0,1080,1120),shade=darkCtx.getImageData(0,0,1080,1120),pixels=light.data,other=shade.data;
+  const br=pixels[0],bg=pixels[1],bb=pixels[2],dr=br-other[0],dg=bg-other[1],db=bb-other[2],den=dr*dr+dg*dg+db*db;
+  if(den<100)throw Error("No se pudo separar el fondo del árbol");
+  for(let k=0;k<pixels.length;k+=4){
+   const t=Math.max(0,Math.min(1,((pixels[k]-other[k])*dr+(pixels[k+1]-other[k+1])*dg+(pixels[k+2]-other[k+2])*db)/den));
+   if(t>=.985){pixels[k+3]=0;continue;}
+   if(t<=.015){pixels[k+3]=255;continue;}
+   const alpha=1-t;
+   pixels[k]=(pixels[k]-br*t)/alpha;pixels[k+1]=(pixels[k+1]-bg*t)/alpha;pixels[k+2]=(pixels[k+2]-bb*t)/alpha;pixels[k+3]=Math.round(alpha*255);
+  }
+  ctx.putImageData(light,0,0);return output;
  }finally{
   s.background=oldBackground;Fe.visible=oldSnow;qe.rotation.y=oldTopperRotation;
   c.position.copy(oldPosition);h.target.copy(oldTarget);c.aspect=oldAspect;c.updateProjectionMatrix();c.lookAt(oldTarget);
@@ -4278,9 +4293,11 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
    const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext("2d");
    if(!ctx)throw Error("No se pudo crear la imagen");
    const img=scene.capture();
-   // Sample the renderer's actual matte colour so there is no visible frame or seam.
-   const pixel=img.getContext("2d").getImageData(0,0,1,1).data;
-   ctx.fillStyle="rgb("+pixel[0]+","+pixel[1]+","+pixel[2]+")";ctx.fillRect(0,0,1080,1920);
+   // PlayNotes paper (globals.css .pn-paper-bg), scaled x2 for the vertical PNG.
+   ctx.fillStyle="#f7f2e6";ctx.fillRect(0,0,1080,1920);
+   ctx.save();ctx.scale(2,2);ctx.strokeStyle="rgba(37,99,235,.08)";ctx.lineWidth=1;
+   ctx.beginPath();for(let x=31.5;x<540;x+=32){ctx.moveTo(x,0);ctx.lineTo(x,960);}for(let y=31.5;y<960;y+=32){ctx.moveTo(0,y);ctx.lineTo(540,y);}ctx.stroke();
+   ctx.fillStyle="rgba(24,24,27,.035)";ctx.beginPath();for(let y=5;y<960;y+=12)for(let x=5;x<540;x+=12){ctx.moveTo(x+.6,y);ctx.arc(x,y,.6,0,Math.PI*2);}ctx.fill();ctx.restore();
    ctx.drawImage(img,0,80,1080,1040,45,430,990,953.333333);
    ctx.textAlign="center";ctx.textBaseline="alphabetic";
    const ink="#213b30",muted="#536752";
