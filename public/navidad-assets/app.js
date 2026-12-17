@@ -4122,7 +4122,7 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
  const el=(selector)=>root.querySelector(selector);
  const view=el("#view"),modal=el("#modal"),status=el("#status"),heading=el("#tree-heading"),stage=el("#stage");
  const origin="/api/navidad",donation="https://www.buymeacoffee.com/playnotes";
- let scene,state={tree:null,owner:false,unlocked:false},mode="home",theme="classic",balls="normal",topper="star",code="",busy=false,disposed=false,shareFile=null,shareObjectUrl="",cancelCatalog=()=>{};
+ let scene,state={tree:null,owner:false,unlocked:false},mode="home",theme="classic",balls="normal",topper="star",code="",busy=false,disposed=false,shareFile=null,privateFile=null,shareObjectUrl="",cancelCatalog=()=>{};
  try{scene=Eu(root);}catch(error){el("#loading").textContent="El árbol 3D no está disponible en este dispositivo. Aún puedes crear un árbol y dejar regalos.";el("#spin").disabled=true;el("#reset").disabled=true;}
  const button=(label,action,style="primary")=>'<button type="button" class="'+style+'" data-act="'+action+'">'+label+'</button>';
  function message(text,isError=false){
@@ -4130,7 +4130,7 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   const ms=el("#modal-status");ms.textContent=text;ms.hidden=!text||!modal.open;ms.className=isError?"error":"";
  }
  function clearModal(){
-  cancelCatalog();cancelCatalog=()=>{};code="";shareFile=null;
+  cancelCatalog();cancelCatalog=()=>{};code="";shareFile=null;privateFile=null;
   if(shareObjectUrl){URL.revokeObjectURL(shareObjectUrl);shareObjectUrl="";}
   el("#modal-body").replaceChildren();
  }
@@ -4206,11 +4206,11 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   }
  }
  function privateCode(value){
-  openModal("Guarda tu código de acceso",'<p>Guarda esta imagen privada. Tu código te permite recuperar el árbol; si tu código tiene 8 caracteres, conserva también el enlace.</p><div class="private-card"><span>Código de acceso</span><strong class="private-code">'+vs(value)+'</strong><span>Enlace a tu árbol</span><a class="private-url" href="'+vs(publicLink())+'">'+vs(publicLink())+'</a></div><div class="notice">No compartas esta imagen. Si pierdes el código y tu sesión, no podremos recuperar tu árbol.</div>'+button("Guardar como imagen","savePrivate")+button("Copiar código de acceso","copyCode","secondary")+button("Copiar enlace de mi árbol","copyLink","secondary")+button("Ya lo he guardado","close","quiet"));code=value;
+  openModal("Guarda tu código de acceso",'<p>Guarda tu código privado para recuperar el árbol.'+(String(value).replace(/[\s-]/g,"").length===8?" Tu código antiguo necesita también el enlace.":"") +'</p><div class="private-card"><span>Código de acceso</span><strong class="private-code">'+vs(value)+'</strong><span>Enlace a tu árbol</span><a class="private-url" href="'+vs(publicLink())+'">'+vs(publicLink())+'</a></div><div class="notice">No compartas esta imagen. Si pierdes el código y tu sesión, no podremos recuperar tu árbol.</div>'+button("Guardar como imagen","savePrivate")+button("Copiar código de acceso","copyCode","secondary")+button("Copiar enlace de mi árbol","copyLink","secondary")+button("Ya lo he guardado","close","quiet"));code=value;
  }
  function recover(){
   const initial=state.tree?publicLink():(new URL(location.href).searchParams.get("t")?location.href:"");
-  openModal("Recupera tu árbol",'<p>Introduce tu código privado para entrar en tu árbol.</p><form id="recover-form"><label class="field">Código privado<input name="code" maxlength="40" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><details id="legacy-recovery" style="margin-top:13px"><summary class="small" style="cursor:pointer">Tengo un código antiguo de 8 caracteres</summary><label class="field">Enlace de tu árbol<input name="treeLink" type="text" inputmode="url" autocomplete="off" placeholder="Pega el enlace de tu árbol" value="'+vs(initial)+'"></label></details><button class="primary" type="submit">Entrar en mi árbol</button></form>');
+  openModal("Recupera tu árbol",'<p>Introduce tu código privado para entrar en tu árbol.</p><form id="recover-form"><label class="field">Código privado<input name="code" maxlength="40" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label><details id="legacy-recovery" style="margin-top:13px"><summary class="small" style="cursor:pointer">Tengo un código antiguo de 8 caracteres</summary><label class="field">Enlace de tu árbol<input name="treeLink" type="text" inputmode="url" autocomplete="off" placeholder="Pega el enlace de tu árbol" value="'+vs(initial)+'"></label></details><button class="primary" type="submit">Entrar en mi árbol</button></form>');
  }
  function coverImage(url){if(typeof url!=="string")return "";try{const parsed=new URL(url);return parsed.protocol==="https:"?'<img class="game-cover" src="'+vs(parsed.href)+'" alt="" referrerpolicy="no-referrer" loading="lazy">':"";}catch{return "";}}
  function wireCatalog(){
@@ -4269,18 +4269,26 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
  }
  async function savePrivate(){
   if(!code||!state.tree)return;
-  const accessCode=code,link=publicLink(),id=state.tree.id,name=state.tree.name;
+  const accessCode=code,link=publicLink(),id=state.tree.id,name=state.tree.name,card=el(".private-card");
   await document.fonts?.ready;
-  const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1300;const ctx=canvas.getContext("2d");grid(ctx,1080,1300);
+  if(!modal.open||!card?.isConnected||state.tree?.id!==id||code!==accessCode)return;
+  const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1300;const ctx=canvas.getContext("2d");if(!ctx)throw Error("No se pudo crear la foto");grid(ctx,1080,1300);
   ctx.fillStyle="#20382c";ctx.textAlign="center";fit(ctx,"PlayNotes · Navidad",900,58);ctx.fillText("PlayNotes · Navidad",540,130);
   fit(ctx,"El árbol de "+name,920,66);ctx.fillText("El árbol de "+name,540,248);
   ctx.font="400 40px "+fontFamily();ctx.fillText("Código privado de acceso",540,368);
-  ctx.fillStyle="#e4eadc";ctx.fillRect(65,412,950,232);ctx.fillStyle="#20382c";fit(ctx,accessCode,850,accessCode.length<=8?112:43,"700","monospace");ctx.fillText(accessCode,540,555);
+  ctx.fillStyle="#e4eadc";ctx.fillRect(65,412,950,232);ctx.fillStyle="#20382c";fit(ctx,accessCode,850,accessCode.length<=8?112:76,"700","monospace");ctx.fillText(accessCode,540,555);
   ctx.font="400 40px "+fontFamily();ctx.fillText("Enlace de tu árbol",540,740);
   fit(ctx,link,930,35,"400","monospace");ctx.fillText(link,540,835);
   ctx.font="700 40px "+fontFamily();ctx.fillStyle="#9c4a26";ctx.fillText("No compartas esta imagen",540,1030);
   ctx.fillStyle="#20382c";ctx.font="400 34px "+fontFamily();ctx.fillText("Guárdala para recuperar tu árbol.",540,1100);
-  download(await canvasBlob(canvas),"codigo-privado-playnotes.png");
+  const blob=await canvasBlob(canvas);
+  if(!modal.open||!card.isConnected||state.tree?.id!==id||code!==accessCode)return;
+  const file=new File([blob],"codigo-privado-playnotes.png",{type:"image/png"});
+  let native=false;try{native=!!navigator.share&&!!navigator.canShare?.({files:[file]});}catch{}
+  const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+  openModal("Guarda tu foto privada",'<p>Esta foto contiene tu código de acceso. Guárdala en tu galería y no la compartas.</p><div id="private-photo" class="share-preview"></div>'+(native?button("Guardar foto","nativePrivate"):'')+(mobile?'<p class="small center">Mantén pulsada la foto y elige Guardar imagen o Guardar en Fotos.</p>':'')+(!mobile?button("Guardar imagen PNG","downloadPrivate",native?"secondary":"primary"):'')+button("Volver al código","backPrivate","quiet"));
+  code=accessCode;privateFile=file;
+  const photo=document.createElement("img");photo.alt="Foto privada del código de acceso";photo.src=canvas.toDataURL("image/png");photo.draggable=true;photo.style.userSelect="auto";photo.style.webkitTouchCallout="default";photo.style.width="min(100%, 340px)";photo.style.aspectRatio="1080 / 1300";el("#private-photo").replaceChildren(photo);
  }
  async function prepareShare(){
   let tree=state.tree;if(!tree)return;
@@ -4344,6 +4352,9 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
    if(action==="copyCode"){await copy(code);message("Código copiado. No lo compartas.");}
    else if(action==="copyLink"){await copy(publicLink());message("Enlace público copiado.");}
    else if(action==="savePrivate"){await savePrivate();}
+   else if(action==="backPrivate"&&code){privateCode(code);}
+   else if(action==="downloadPrivate"&&privateFile){download(privateFile,privateFile.name);}
+   else if(action==="nativePrivate"&&privateFile){try{await navigator.share({files:[privateFile]});}catch(e){if(e.name!=="AbortError")message("Mantén pulsada la foto y selecciona Guardar imagen.",true);}}
    else if(action==="share"){await prepareShare();}
    else if(action==="downloadShare"&&shareFile){download(shareFile,shareFile.name);}
    else if(action==="nativeShare"&&shareFile){try{await navigator.share({files:[shareFile]});}catch(e){if(e.name!=="AbortError")message("No se pudo abrir la opción de compartir. Mantén pulsada la imagen para guardarla o usa Guardar imagen PNG.",true);}}
