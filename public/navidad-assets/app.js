@@ -4093,7 +4093,7 @@ let j={classic:["#1FAA6A","#1cbd62"],winter:["#247b86","#d4eade"],magic:["#56419
  const oldPosition=c.position.clone(),oldTarget=h.target.clone(),oldAspect=c.aspect,oldSize=l.getSize(new $()),oldRatio=l.getPixelRatio(),oldAuto=h.autoRotate,oldBackground=s.background,oldSnow=Fe.visible,oldTopperRotation=qe.rotation.y;
  try{
   h.autoRotate=false;c.position.set(13,5.3,31);h.target.set(0,.3,0);c.aspect=1080/1120;c.updateProjectionMatrix();c.lookAt(h.target);
-  // Only the exported story uses a seamless matte background. The live scene stays unchanged.
+  // Capture uses a dedicated neutral matte; restore the current view afterward.
   s.background=new Ie("#eee9dd");Fe.visible=false;qe.rotation.y=0;
   l.setPixelRatio(1);E.setPixelRatio(1);l.setSize(1080,1120,false);E.setSize(1080,1120);E.render();
   ctx.drawImage(l.domElement,0,0,1080,1120);return output;
@@ -4103,7 +4103,7 @@ let j={classic:["#1FAA6A","#1cbd62"],winter:["#247b86","#d4eade"],magic:["#56419
   l.setPixelRatio(oldRatio);E.setPixelRatio(oldRatio);l.setSize(oldSize.x,oldSize.y,false);E.setSize(oldSize.x,oldSize.y);h.autoRotate=oldAuto;E.render();
  }
 }
-return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,capture,dispose(){Te=!0,cancelAnimationFrame(pe),Z.disconnect(),h.dispose(),E.dispose(),l.dispose(),l.domElement.remove()}}}var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]);function W_(root){
+return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,capture,setVisitorMode(active){s.background=active?new Ie("#f4efe4"):a;Fe.visible=!active;},dispose(){Te=!0,cancelAnimationFrame(pe),Z.disconnect(),h.dispose(),E.dispose(),l.dispose(),l.domElement.remove()}}}var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]);function W_(root){
  const el=(selector)=>root.querySelector(selector);
  const view=el("#view"),modal=el("#modal"),status=el("#status"),heading=el("#tree-heading"),stage=el("#stage");
  const origin="/api/navidad",donation="https://www.buymeacoffee.com/playnotes";
@@ -4137,7 +4137,8 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
  }
  function show(next=mode){
   mode=next;root.dataset.mode=next;
-  if(next==="tree"){stage.after(heading);}else{stage.before(heading);}
+  const visitor=next==="tree"&&!state.owner&&!!state.tree;root.dataset.visitor=String(visitor);scene?.setVisitorMode(visitor);
+  if(next==="tree"&&!visitor){stage.after(heading);}else{stage.before(heading);}
   if(next==="home"){
    scene?.setTheme("classic");scene?.setDecorations("normal","star");scene?.setGifts(6);
    el("#heading").textContent="Tu árbol gamer";el("#subtitle").textContent="Esta Navidad, tus amigos pueden recomendarte videojuegos o dejarte un regalo de verdad.";
@@ -4157,7 +4158,7 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   el("#subtitle").textContent=created||(state.owner?"Tu rincón navideño de videojuegos":"Déjale una sorpresa a "+tree.name);
   const info='<div class="tree-summary"><strong>'+count+" "+(count===1?"regalo":"regalos")+' bajo el árbol</strong><p>'+countdown()+'</p>'+(count>36?'<p class="small">La maqueta muestra los primeros 36 regalos.</p>':"")+'</div>';
   if(state.owner)view.innerHTML=info+(state.unlocked?button("Abrir mis regalos","open"):"")+button("Compartir mi árbol","share")+button("Mi código de acceso","code","secondary")+button("Salir de mi árbol","logout","quiet");
-  else view.innerHTML=info+button("Dejar un regalo","gift")+button("Crea tu propio árbol","create","secondary")+button("Recuperar mi árbol","recover","quiet");
+  else view.innerHTML=info+'<div class="visitor-actions">'+button("Dejar un regalo","gift")+button("Crear mi árbol","create","secondary")+'</div>'+button("Recuperar mi árbol","recover","quiet");
  }
  async function request(action,data={}){
   const res=await fetch(origin,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({action,...data})});
