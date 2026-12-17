@@ -4,8 +4,8 @@ const sockColors=['#b34443','#426b63','#3c5a85','#a97b37','#8b5a83','#a65e43'];
 function initialOf(name){const letter=Array.from(String(name||'').trim().normalize('NFC'))[0]?.toUpperCase()||'';return /^[A-ZÑ]$/.test(letter)?letter:letter.normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/^[A-Z]$/)?.[0]||'';}
 // The existing public ribbon colour slot is unused by stockings. Reserve an almost-white
 // colour family for new stockings' public A-Z/Ñ monogram; legacy wrapping colours stay valid.
-function sockRibbon(name){const letter=initialOf(name);return '#fefc'+(letter?letter.charCodeAt(0):0).toString(16).padStart(2,'0');}
-function sockSpec(p,i){const color=typeof p?.color==='string'&&/^#[a-f0-9]{6}$/i.test(p.color)?p.color:sockColors[i%sockColors.length];const m=String(p?.ribbon||'').match(/^#fefc([a-f0-9]{2})$/i);const initial=m?initialOf(String.fromCharCode(parseInt(m[1],16))):'';return {color,initial,pattern:['plain','stars','dots','stripes','pixels','snow'].includes(p?.pattern)?p.pattern:['stars','stripes','pixels','snow'][i%4]};}
+function sockRibbon(name,wrap='sock'){const letter=initialOf(name);return ({sock:'#fefc',present:'#fefd',letter:'#fefe'}[wrap]||'#fefc')+(letter?letter.charCodeAt(0):0).toString(16).padStart(2,'0');}
+function sockSpec(p,i){const color=typeof p?.color==='string'&&/^#[a-f0-9]{6}$/i.test(p.color)?p.color:sockColors[i%sockColors.length];const m=String(p?.ribbon||'').match(/^#fef([cde])([a-f0-9]{2})$/i);const initial=m?initialOf(String.fromCharCode(parseInt(m[2],16))):'';return {color,initial,wrap:m?({c:'sock',d:'present',e:'letter'}[m[1].toLowerCase()]):'sock',pattern:['plain','stars','dots','stripes','pixels','snow'].includes(p?.pattern)?p.pattern:['stars','stripes','pixels','snow'][i%4]};}
 function rounded(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();}
 function grad(ctx,x,y,w,h,colors){const g=ctx.createLinearGradient(x,y,x+w,y+h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;}
 function drawSock(ctx,x,y,scale,spec){
@@ -28,17 +28,42 @@ function lightString(ctx,x,y,w,count,t,drop=34){
  ctx.save();ctx.strokeStyle='#393f30';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+w/2,y+drop*2,x+w,y);ctx.stroke();const colors=['#ffd47d','#ed9c87','#b9ceaa','#f9e4b7'];
  for(let i=0;i<count;i++){const u=(i+.5)/count,px=x+w*u,py=y+4*drop*u*(1-u),color=colors[i%4];ctx.fillStyle='#746042';ctx.fillRect(px-3,py-2,6,8);ctx.shadowBlur=13+5*Math.sin(t*1.7+i);ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(px,py+8,5.5,9,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff9';ctx.beginPath();ctx.ellipse(px-1.6,py+4,1.5,3,0,0,Math.PI*2);ctx.fill();}ctx.restore();
 }
-function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t){
- ctx.clearRect(0,0,w,h);ctx.save();const rows=Math.max(0,Math.ceil((gifts.length-6)/6));const logicalH=910+rows*158;const scale=Math.min(w/900,h/logicalH);ctx.translate((w-900*scale)/2,(h-logicalH*scale)/2);ctx.scale(scale,scale);
+function drawPresent(ctx,x,y,scale,spec){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.shadowColor='#392c2560';ctx.shadowBlur=8;ctx.shadowOffsetY=5;
+ rounded(ctx,-48,-62,96,65,5,grad(ctx,-48,-62,96,65,[spec.color,spec.color,'#38241e']));
+ ctx.shadowColor='transparent';ctx.save();ctx.beginPath();ctx.roundRect(-48,-62,96,65,5);ctx.clip();
+ ctx.fillStyle='#fff5';ctx.strokeStyle='#fff5';ctx.lineWidth=2;
+ for(let a=-40;a<48;a+=19)for(let b=-54;b<4;b+=19){if(spec.pattern==='dots'){ctx.beginPath();ctx.arc(a,b,3,0,Math.PI*2);ctx.fill();}else if(spec.pattern==='stars'){ctx.font='13px serif';ctx.fillText('✦',a,b);}else if(spec.pattern==='snow'){ctx.font='13px serif';ctx.fillText('❄',a,b);}else if(spec.pattern==='pixels'){ctx.fillRect(a,b,7,7);}else if(spec.pattern==='stripes'){ctx.beginPath();ctx.moveTo(a,-64);ctx.lineTo(a+36,5);ctx.stroke();}}
+ ctx.restore();rounded(ctx,-51,-69,102,17,4,spec.color);ctx.fillStyle='#f0d7a2';ctx.fillRect(-8,-69,16,72);ctx.fillRect(-48,-35,96,10);
+ ctx.strokeStyle='#f3dcac';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,-69);ctx.bezierCurveTo(-40,-101,-44,-61,0,-69);ctx.bezierCurveTo(44,-101,40,-61,0,-69);ctx.stroke();
+ if(spec.initial){rounded(ctx,13,-50,20,19,3,'#fff5df');ctx.fillStyle='#713936';ctx.font='bold 14px Georgia';ctx.textAlign='center';ctx.fillText(spec.initial,23,-36);}ctx.restore();
+}
+function drawLetter(ctx,x,y,scale,spec){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.shadowColor='#392c2555';ctx.shadowBlur=6;ctx.shadowOffsetY=4;
+ rounded(ctx,-44,-54,88,54,4,'#fff7e4');ctx.shadowColor='transparent';ctx.strokeStyle='#c9a989';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(-43,-52);ctx.lineTo(0,-21);ctx.lineTo(43,-52);ctx.moveTo(-43,-1);ctx.lineTo(-14,-25);ctx.moveTo(43,-1);ctx.lineTo(14,-25);ctx.stroke();
+ ctx.fillStyle=spec.color;ctx.beginPath();ctx.arc(0,-21,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff7e4';ctx.font='bold 11px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(spec.initial||'♥',0,-20);ctx.restore();
+}
+function fireplaceLayout(gifts){
+ const socks=gifts.filter(g=>g.wrap==='sock'),presents=gifts.filter(g=>g.wrap==='present'),letters=gifts.filter(g=>g.wrap==='letter');
+ const tubeRows=Math.ceil(Math.max(0,socks.length-10)/10),letterRows=Math.ceil(letters.length/10),floorRows=Math.ceil(presents.length/10);
+ const extra=Math.max(0,tubeRows*100+letterRows*65);
+ return {socks,presents,letters,tubeRows,letterRows,floorRows,extra,height:910+extra+Math.max(0,floorRows)*85};
+}
+function giftCount(n){return n===0?'Todavía no hay sorpresas.':n===1?'1 sorpresa en la chimenea':n+' sorpresas en la chimenea';}
+function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t,owner=''){
+ ctx.clearRect(0,0,w,h);ctx.save();const layout=fireplaceLayout(gifts),{socks,presents,letters,tubeRows,letterRows,floorRows,extra}=layout;const logicalH=layout.height;const scale=Math.min(w/900,h/logicalH);ctx.translate((w-900*scale)/2,(h-logicalH*scale)/2);ctx.scale(scale,scale);
  const palette={classic:['#7e5140','#b56e51','#d18b68','#694533','#4c352a'],winter:['#687d78','#94aaa0','#c8d4c6','#526760','#35483f'],magic:['#6d576e','#a18ba0','#c6b0bd','#514050','#392e42']}[theme]||['#7e5140','#b56e51','#d18b68','#694533','#4c352a'];
  // A softly lit wall, without a card or platform, and a long solid mantel.
  const glow=ctx.createRadialGradient(450,510,10,450,510,490);glow.addColorStop(0,'#e7b16a45');glow.addColorStop(1,'#e7b16a00');ctx.fillStyle=glow;ctx.fillRect(0,0,900,910);
  // Upper chimney breast: a narrower masonry stack with a projecting stone cap.
- ctx.save();ctx.shadowColor='#392c2540';ctx.shadowBlur=19;ctx.shadowOffsetX=8;ctx.shadowOffsetY=9;rounded(ctx,242,20,416,179,11,palette[0]);ctx.restore();
- rounded(ctx,242,20,416,179,9,grad(ctx,242,20,416,179,[palette[2],palette[1],palette[0]]));
- ctx.save();ctx.beginPath();ctx.roundRect(247,29,406,166,5);ctx.clip();ctx.fillStyle='#49372b35';ctx.fillRect(247,29,406,166);
- for(let row=0;row<4;row++)for(let col=-1;col<6;col++){const x=247+col*94+(row%2?47:0),y=30+row*43;rounded(ctx,x+3,y+3,88,37,5,grad(ctx,x,y,88,37,[palette[2],palette[1],palette[0]]));ctx.fillStyle='#fff2';ctx.fillRect(x+8,y+5,73,2);}
- ctx.restore();rounded(ctx,227,11,446,24,7,grad(ctx,227,11,446,24,['#e7d4b8','#d0b596','#917359']));rounded(ctx,227,11,446,6,3,'#eadac0');
+ ctx.save();ctx.shadowColor='#392c2540';ctx.shadowBlur=19;ctx.shadowOffsetX=8;ctx.shadowOffsetY=9;rounded(ctx,142,20,616,179+extra,11,palette[0]);ctx.restore();
+ rounded(ctx,142,20,616,179+extra,9,grad(ctx,142,20,616,179+extra,[palette[2],palette[1],palette[0]]));
+ ctx.save();ctx.beginPath();ctx.roundRect(147,29,606,166+extra,5);ctx.clip();ctx.fillStyle='#49372b35';ctx.fillRect(147,29,606,166+extra);
+ for(let row=0;row<Math.ceil((166+extra)/43);row++)for(let col=-1;col<8;col++){const x=147+col*94+(row%2?47:0),y=30+row*43;rounded(ctx,x+3,y+3,88,37,5,grad(ctx,x,y,88,37,[palette[2],palette[1],palette[0]]));ctx.fillStyle='#fff2';ctx.fillRect(x+8,y+5,73,2);}
+ ctx.restore();rounded(ctx,127,11,646,24,7,grad(ctx,127,11,646,24,['#e7d4b8','#d0b596','#917359']));rounded(ctx,127,11,646,6,3,'#eadac0');
+ ctx.translate(0,extra);
  ctx.save();ctx.shadowColor='#392c2560';ctx.shadowBlur=32;ctx.shadowOffsetY=16;rounded(ctx,79,220,742,604,24,palette[0]);ctx.restore();
  rounded(ctx,79,220,742,604,20,grad(ctx,79,220,742,604,[palette[2],palette[1],palette[0]]));
  // staggered masonry with bevel highlights
@@ -61,16 +86,22 @@ function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t){
  for(let i=0;i<61;i++){const u=i/60,x=70+760*u,y=174+146*u*(1-u);ctx.strokeStyle=i%2?'#456c4b':'#365740';ctx.lineWidth=4;for(let j=-1;j<=1;j+=2){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+j*12,y-11-(i%3)*3);ctx.stroke();}}
  lightString(ctx,70,181,760,({few:13,normal:23,many:33})[balls]||23,t,38);
  ctx.fillStyle='#b64a43';ctx.beginPath();ctx.moveTo(450,211);ctx.bezierCurveTo(413,182,397,198,413,226);ctx.lineTo(450,223);ctx.bezierCurveTo(490,198,502,182,487,226);ctx.lineTo(450,223);ctx.fill();rounded(ctx,444,208,12,15,3,'#d7a563');
- ctx.save();ctx.shadowColor='#392c2555';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#f5d795';ctx.font='50px serif';ctx.textAlign='center';ctx.fillText(topper==='diamond'?'◆':topper==='snowflake'?'❄':'★',450,135);ctx.restore();
- // Fireplace stays readable even when the owner has many gifts: overflow hangs on additional rails.
- for(let row=0;row<=rows;row++){const list=gifts.slice(row*6,row*6+6);if(!list.length)continue;const y=row===0?246:890+(row-1)*158;const pitch=Math.min(125,690/list.length);if(row){rounded(ctx,105,y-14,690,11,5,'#8e684d');}list.forEach((spec,i)=>drawSock(ctx,450+(i-(list.length-1)/2)*pitch,y,row===0?.91:.94,spec));}
+ ctx.save();ctx.shadowColor='#392c2555';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#f5d795';ctx.font='50px serif';ctx.textAlign='center';ctx.fillText(initialOf(owner)|| (topper==='diamond'?'◆':topper==='snowflake'?'❄':'★'),450,88-extra);ctx.restore();
+ // The first ten stockings hang from the mantel; overflow uses real rails on the chimney breast.
+ function sockRow(list,y,span,maxScale){const pitch=Math.min(110,span/list.length),size=Math.min(maxScale,pitch/88);list.forEach((spec,i)=>drawSock(ctx,450+(i-(list.length-1)/2)*pitch,y,size,spec));}
+ if(socks.length)sockRow(socks.slice(0,10),246,710,.91);
+ for(let row=0;row<tubeRows;row++){const list=socks.slice(10+row*10,20+row*10),y=112+row*100-extra;rounded(ctx,166,y-14,568,11,5,'#8e684d');sockRow(list,y,550,.68);}
+ // Sealed letters rest on the mantel (extra rows on ledges just above it).
+ for(let row=0;row<letterRows;row++){const list=letters.slice(row*10,row*10+10),y=173-row*65;const pitch=Math.min(92,740/list.length);if(row)rounded(ctx,70,y,760,8,4,'#a0714d');list.forEach((spec,i)=>drawLetter(ctx,450+(i-(list.length-1)/2)*pitch,y,Math.min(.86,pitch/83),spec));}
+ // Wrapped presents are on the floor, never hung on the fireplace.
+ for(let row=0;row<floorRows;row++){const list=presents.slice(row*10,row*10+10),y=890+row*85,pitch=Math.min(122,760/list.length);list.forEach((spec,i)=>drawPresent(ctx,450+(i-(list.length-1)/2)*pitch,y,Math.min(.94,pitch/100),spec));}
  ctx.restore();
 }
-function Eu(root){const stage=root.querySelector('#stage'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas no disponible');canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Chimenea navideña con calcetines');stage.prepend(canvas);root.querySelector('#loading').hidden=true;stage.dataset.ready='true';let theme='classic',balls='normal',topper='star',gifts=[],frame=0,last=0,stopped=false;
- function resize(){const rows=Math.max(0,Math.ceil((gifts.length-6)/6));stage.style.aspectRatio='900 / '+(910+rows*158);const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));render(performance.now());}
- function render(now){paintFireplace(ctx,canvas.width,canvas.height,theme,balls,topper,gifts,now/1000);}
+function Eu(root){const stage=root.querySelector('#stage'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas no disponible');canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Chimenea navideña con calcetines, regalos y cartas');stage.prepend(canvas);root.querySelector('#loading').hidden=true;stage.dataset.ready='true';let theme='classic',balls='normal',topper='star',owner='',gifts=[],frame=0,last=0,stopped=false;
+ function resize(){stage.style.aspectRatio='900 / '+fireplaceLayout(gifts).height;const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));render(performance.now());}
+ function render(now){paintFireplace(ctx,canvas.width,canvas.height,theme,balls,topper,gifts,now/1000,owner);}
  const observer=new ResizeObserver(resize);observer.observe(stage);resize();function tick(now){if(stopped)return;if(!document.hidden&&!(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)&&now-last>66){last=now;render(now);}frame=requestAnimationFrame(tick);}frame=requestAnimationFrame(tick);
- return {setTheme(v){theme=v;render(performance.now());},setDecorations(a,b){balls=a;topper=b;render(performance.now());},setGifts(v){gifts=(Array.isArray(v)?v.slice(0,36):Array.from({length:Math.min(36,Math.max(0,Number(v)||0))},()=>null)).map(sockSpec);resize();},setVisitorMode(){},capture(){const c=document.createElement('canvas');c.width=1080;c.height=1120;paintFireplace(c.getContext('2d'),1080,1120,theme,balls,topper,gifts,2);return c;},dispose(){stopped=true;cancelAnimationFrame(frame);observer.disconnect();canvas.remove();}};
+ return {setTheme(v){theme=v;render(performance.now());},setDecorations(a,b){balls=a;topper=b;render(performance.now());},setGifts(v){gifts=(Array.isArray(v)?v.slice(0,36):Array.from({length:Math.min(36,Math.max(0,Number(v)||0))},()=>null)).map(sockSpec);resize();},setOwner(v){owner=v;render(performance.now());},setVisitorMode(){},capture(){const c=document.createElement('canvas');c.width=1080;c.height=1120;paintFireplace(c.getContext('2d'),1080,1120,theme,balls,topper,gifts,2,owner);return c;},dispose(){stopped=true;cancelAnimationFrame(frame);observer.disconnect();canvas.remove();}};
 }
 
 var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]);function W_(root){
@@ -78,7 +109,7 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
  const view=el("#view"),modal=el("#modal"),status=el("#status"),heading=el("#tree-heading"),stage=el("#stage");
  const origin="/api/navidad",donation="https://www.buymeacoffee.com/playnotes";
  let scene,state={tree:null,owner:false,unlocked:false},mode="home",theme="classic",balls="normal",topper="star",code="",busy=false,disposed=false,shareFile=null,privateFile=null,shareObjectUrl="",cancelCatalog=()=>{};
- try{scene=Eu(root);}catch(error){el("#loading").textContent="La chimenea no está disponible en este dispositivo. Aún puedes dejar calcetines.";}
+ try{scene=Eu(root);}catch(error){el("#loading").textContent="La chimenea no está disponible en este dispositivo. Aún puedes dejar sorpresas.";}
  const button=(label,action,style="primary")=>'<button type="button" class="'+style+'" data-act="'+action+'">'+label+'</button>';
  function message(text,isError=false){
   status.textContent=text;status.hidden=!text;status.className=isError?"error":"";
@@ -120,25 +151,25 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   const visitor=next==="tree"&&!state.owner&&!!state.tree;root.dataset.visitor=String(visitor);scene?.setVisitorMode(visitor);
   stage.before(heading);
   if(next==="home"){
-   scene?.setTheme("classic");scene?.setDecorations("normal","star");scene?.setGifts([{color:"#af4245",pattern:"stars",ribbon:sockRibbon("P")},{color:"#436b63",pattern:"pixels",ribbon:sockRibbon("S")},{color:"#3d5d83",pattern:"snow",ribbon:sockRibbon("M")}]);
-   el("#heading").textContent="Tu chimenea gamer";el("#subtitle").textContent="Esta Navidad, tus amigos pueden dejarte calcetines con recomendaciones o claves de videojuegos.";
+   scene?.setOwner("");scene?.setTheme("classic");scene?.setDecorations("normal","star");scene?.setGifts([{color:"#af4245",pattern:"stars",ribbon:sockRibbon("P")},{color:"#436b63",pattern:"pixels",ribbon:sockRibbon("S","present")},{color:"#3d5d83",pattern:"snow",ribbon:sockRibbon("M","letter")}]);
+   el("#heading").textContent="Tu chimenea gamer";el("#subtitle").textContent="Esta Navidad, tus amigos pueden dejarte recomendaciones, claves de videojuegos o cartas con palabras bonitas.";
    view.innerHTML=button("Crear mi chimenea","create")+button("Ya tengo una chimenea","recover","secondary")+'<p class="small center" style="margin-top:12px">Gratis, sin crear cuenta.</p>';return;
   }
   if(next==="create"){
-   scene?.setGifts(0);scene?.setTheme(theme);scene?.setDecorations(balls,topper);
+   scene?.setOwner("");scene?.setGifts(0);scene?.setTheme(theme);scene?.setDecorations(balls,topper);
    el("#heading").textContent="Crea tu chimenea";el("#subtitle").textContent="Ponle tu nombre y personalízala antes de compartirla.";
-   view.innerHTML='<form id="create-form"><label class="field">Tu nombre<input name="name" maxlength="40" required autocomplete="given-name" placeholder="¿Cómo te llamas?"></label><div class="controls">'+themeChoices()+choiceRow("Luces de Navidad","balls",[["few","Pocas"],["normal","Normales"],["many","Muchas"]],balls)+choiceRow("Adorno de la guirnalda","topper",[["star","★ Estrella"],["diamond","◆ Diamante"],["snowflake","❄ Copo"]],topper)+'</div><div class="notice">Guarda el código privado y el enlace de tu chimenea para recuperarla desde cualquier dispositivo.</div><button class="primary" type="submit">Crear mi chimenea</button></form>'+button("Volver","home","quiet");return;
+   view.innerHTML='<form id="create-form"><label class="field">Tu nombre<input name="name" maxlength="40" required autocomplete="given-name" placeholder="¿Cómo te llamas?"></label><div class="controls">'+themeChoices()+choiceRow("Luces de Navidad","balls",[["few","Pocas"],["normal","Normales"],["many","Muchas"]],balls)+'</div><div class="notice">Guarda el código privado y el enlace de tu chimenea para recuperarla desde cualquier dispositivo.</div><button class="primary" type="submit">Crear mi chimenea</button></form>'+button("Volver","home","quiet");return;
   }
   const tree=state.tree;if(!tree){show("home");return;}
-  scene?.setTheme(tree.theme);scene?.setDecorations(tree.balls||"normal",tree.topper||"star");
+  scene?.setOwner(tree.name);scene?.setTheme(tree.theme);scene?.setDecorations(tree.balls||"normal",tree.topper||"star");
   const count=Number(tree.count)||0;
-  scene?.setGifts(Array.isArray(tree.packages)&&tree.packages.length===count?tree.packages:count);
+  scene?.setGifts(Array.isArray(tree.packages)?tree.packages.concat(Array.from({length:Math.max(0,Math.min(36,count)-tree.packages.length)},()=>null)):count);
   el("#heading").textContent="La chimenea de "+tree.name;
   let created="";if(tree.createdAt){const d=new Date(tree.createdAt);if(!isNaN(d.getTime()))created="Creada el "+d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});}
   el("#subtitle").textContent=created||(state.owner?"Tu rincón navideño de videojuegos":"");
-  const info='<div class="tree-summary"><strong>'+count+" "+(count===1?"calcetín":"calcetines")+' en la chimenea</strong><p>'+countdown()+'</p>'+(count>36?'<p class="small">Se muestran los primeros 36 calcetines.</p>':"")+'</div>';
-  if(state.owner)view.innerHTML=info+(state.unlocked?button("Abrir mis calcetines","open"):"")+button("Compartir mi chimenea","share")+button("Mi código de acceso","code","secondary")+button("Salir de mi chimenea","logout","quiet");
-  else view.innerHTML=info+'<div class="visitor-actions">'+button('Deja un calcetín<span style="display:block;font-size:13px;font-weight:400;line-height:1.35;margin-top:3px">Una recomendación o una clave, lo que te apetezca.</span>',"gift")+button("Crear mi chimenea","create","secondary")+'</div>'+button("Recuperar mi chimenea","recover","quiet");
+  const info='<div class="tree-summary"><strong>'+giftCount(count)+'</strong><p>'+countdown()+'</p>'+(count>36?'<p class="small">Se muestran las primeras 36 sorpresas.</p>':"")+'</div>';
+  if(state.owner)view.innerHTML=info+(state.unlocked?button("Abrir mis sorpresas","open"):"")+button("Compartir mi chimenea","share")+button("Mi código de acceso","code","secondary")+button("Salir de mi chimenea","logout","quiet");
+  else view.innerHTML=info+'<div class="visitor-actions">'+button('Deja una sorpresa<span style="display:block;font-size:13px;font-weight:400;line-height:1.35;margin-top:3px">Un juego, una recomendación o unas palabras bonitas.</span>',"gift")+button("Crear mi chimenea","create","secondary")+'</div>'+button("Recuperar mi chimenea","recover","quiet");
  }
  async function request(action,data={}){
   const res=await fetch(origin,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({action,...data})});
@@ -176,7 +207,7 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   input.addEventListener("input",()=>{
    hidden.value="";clear();const query=input.value.trim(),seq=++sequence;
    results.replaceChildren();results.hidden=true;
-   if(query.length<3)return;
+   if(input.form?.elements.category.value!=="game"||query.length<3)return;
    timer=window.setTimeout(async()=>{
     controller=new AbortController();results.hidden=false;results.textContent="Buscando en PlayNotes…";
     try{
@@ -200,15 +231,18 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
  function updateGiftPreview(){
   const form=el("#gift-form"),preview=el("#package-preview");if(!form||!preview)return;
   const data=new FormData(form),ctx=preview.getContext("2d");if(!ctx)return;
-  ctx.clearRect(0,0,preview.width,preview.height);drawSock(ctx,90,52,1.3,{color:String(data.get("color")),pattern:String(data.get("pattern")),initial:initialOf(data.get("from"))});
-  el("#package-caption").textContent=form.elements.pattern.selectedOptions[0].textContent+(initialOf(data.get("from"))?" · "+initialOf(data.get("from")):" · Sin inicial");
+  const spec={color:String(data.get("color")),pattern:String(data.get("pattern")),initial:initialOf(data.get("from"))};
+  ctx.clearRect(0,0,preview.width,preview.height);
+  if(data.get("wrap")==="letter")drawLetter(ctx,105,170,1.8,spec);else if(data.get("wrap")==="present")drawPresent(ctx,105,170,1.6,spec);else drawSock(ctx,90,52,1.3,spec);
+  el("#package-caption").textContent=({sock:"Calcetín",present:"Regalo",letter:"Carta"}[data.get("wrap")]||"")+(spec.initial?" · "+spec.initial:" · Sin inicial");
+
  }
  function gift(){
-  openModal("Deja un calcetín",'<form id="gift-form"><label class="field">El videojuego<input name="game" maxlength="100" required autocomplete="off" placeholder="Busca un juego en PlayNotes…"></label><input type="hidden" name="gameId"><div id="game-results" class="game-results" aria-live="polite" hidden></div><label class="field">Dedicatoria<textarea name="message" maxlength="500" required placeholder="¿Por qué le recomiendas este juego?"></textarea></label><div class="gift-options"><label class="field">Tu nombre <span class="optional">(opcional)</span><input name="from" maxlength="40" placeholder="Anónimo"><span class="small">La inicial aparecerá en el calcetín público. Puedes dejarlo vacío.</span></label><label class="field">¿Qué hay dentro?<select name="kind" id="gift-kind"><option value="recommendation">Recomendación</option><option value="key">Incluye una clave</option></select></label></div><div id="key-fields" hidden><label class="field">Plataforma<select name="platform"><option>Steam</option><option>PlayStation</option><option>Xbox / Microsoft Store</option><option>Nintendo eShop</option><option>GOG</option><option>Epic Games Store</option><option>EA app</option><option>Ubisoft Connect</option><option>Battle.net</option><option>itch.io</option><option>Otra</option></select></label><label class="field">Clave del juego<input name="key" maxlength="120" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX"></label><p class="small">Solo claves de juegos que tengas derecho a compartir. No introduzcas contraseñas.</p></div><fieldset class="wrap-options"><legend>Diseña tu calcetín</legend><div class="wrap-editor"><div class="package-display"><canvas id="package-preview" width="210" height="245" aria-label="Vista previa del calcetín"></canvas><div id="package-caption" class="small center" aria-live="polite"></div></div><div class="wrap-fields"><input type="hidden" name="shape" value="game"><label class="field">Estampado<select name="pattern"><option value="plain">Liso</option><option value="stars">Estrellas</option><option value="dots">Puntos</option><option value="stripes">Rayas</option><option value="pixels">Píxeles</option><option value="snow">Nieve</option></select></label><label class="field">Color del calcetín<input type="color" name="color" value="#a83e39"></label></div></div></fieldset><button type="submit" class="primary">Colgar mi calcetín</button></form>');
-  wireCatalog();updateGiftPreview();
+  openModal("Deja una sorpresa",'<form id="gift-form"><label class="field">¿Qué te apetece dejar?<select name="category"><option value="game">Un videojuego</option><option value="movie">Una película</option><option value="series">Una serie</option><option value="book">Un libro</option><option value="message">Un mensaje bonito</option></select></label><label class="field" id="title-field"><span id="title-label">El videojuego</span><input name="game" maxlength="100" required autocomplete="off" placeholder="Busca un juego en PlayNotes…"></label><input type="hidden" name="gameId"><div id="game-results" class="game-results" aria-live="polite" hidden></div><label class="field"><span id="message-label">Dedicatoria (opcional)</span><textarea name="message" maxlength="500" placeholder="Escribe algo bonito…"></textarea></label><div class="gift-options"><label class="field">Tu nombre <span class="optional">(opcional)</span><input name="from" maxlength="40" placeholder="Anónimo"><span class="small">La inicial aparecerá en tu sorpresa. Puedes dejarlo vacío.</span></label><label class="field" id="kind-field">¿Qué hay dentro?<select name="kind" id="gift-kind"><option value="recommendation">Recomendación</option><option value="key">Incluye una clave</option></select></label></div><div id="key-fields" hidden><label class="field">Plataforma<select name="platform"><option>Steam</option><option>PlayStation</option><option>Xbox / Microsoft Store</option><option>Nintendo eShop</option><option>GOG</option><option>Epic Games Store</option><option>EA app</option><option>Ubisoft Connect</option><option>Battle.net</option><option>itch.io</option><option>Otra</option></select></label><label class="field">Clave del juego<input name="key" maxlength="120" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX"></label><p class="small">Solo claves de juegos que tengas derecho a compartir. No introduzcas contraseñas.</p></div><fieldset class="wrap-options"><legend>Personaliza tu sorpresa</legend><label class="field" id="wrap-choice">¿Dónde la dejamos?<select name="wrap"><option value="sock">Calcetín colgado</option><option value="present">Regalo en el suelo</option><option value="letter">Carta sobre la chimenea</option></select></label><div class="wrap-editor"><div class="package-display"><canvas id="package-preview" width="210" height="245" aria-label="Vista previa de tu sorpresa"></canvas><div id="package-caption" class="small center" aria-live="polite"></div></div><div class="wrap-fields"><input type="hidden" name="shape" value="game"><label class="field" id="pattern-field">Estampado<select name="pattern"><option value="plain">Liso</option><option value="stars">Estrellas</option><option value="dots">Puntos</option><option value="stripes">Rayas</option><option value="pixels">Píxeles</option><option value="snow">Nieve</option></select></label><label class="field">Color<input type="color" name="color" value="#a83e39"></label></div></div></fieldset><button type="submit" class="primary">Dejar mi sorpresa</button></form>');
+  wireCatalog();syncGiftForm();
  }
  function thanks(){
-  openModal("¡Gracias por colgar tu calcetín!",'<div class="thanks-icon" aria-hidden="true">🧦</div><p class="center">Tu calcetín ya está en la chimenea de '+vs(state.tree.name)+'. '+(state.unlocked?"Ya puede abrirlo.":"Lo abrirá el 25 de diciembre.")+'</p>'+button("Crear mi propia chimenea","create")+'<a class="secondary donation-link" href="'+donation+'" target="_blank" rel="noopener noreferrer">🎮 Apoya el proyecto</a><p class="small center">Si te ha gustado esta iniciativa navideña, puedes ayudarme a seguir creando proyectos gratuitos como este.</p>'+button("Volver a la chimenea","close","quiet"));
+  openModal("¡Gracias por dejar tu sorpresa!",'<div class="thanks-icon" aria-hidden="true">🎄</div><p class="center">Tu sorpresa ya está en la chimenea de '+vs(state.tree.name)+'. '+(state.unlocked?"Ya puede abrirla.":"La abrirá el 25 de diciembre.")+'</p>'+button("Crear mi propia chimenea","create")+'<a class="secondary donation-link" href="'+donation+'" target="_blank" rel="noopener noreferrer">🎮 Apoya el proyecto</a><p class="small center">Si te ha gustado esta iniciativa navideña, puedes ayudarme a seguir creando proyectos gratuitos como este.</p>'+button("Volver a la chimenea","close","quiet"));
  }
  function fontFamily(){return getComputedStyle(root).getPropertyValue("--font-kalam").trim()||"Kalam, cursive";}
  function grid(ctx,width,height){
@@ -277,23 +311,23 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
    fit(ctx,"La chimenea de",920,75,"400",kalam);ctx.fillText("La chimenea de",540,245);
    fit(ctx,String(tree.name),930,108,"700",kalam);ctx.fillText(String(tree.name),540,350);
    const count=Number(tree.count)||0;
-   const giftText=count===0?"Todavía no hay calcetines.":count===1?"1 calcetín en la chimenea":count+" calcetines en la chimenea";
+   const giftText=count===0?"Todavía no hay sorpresas.":giftCount(count);
    ctx.fillStyle=ink;fit(ctx,giftText,930,57,"700",kalam);ctx.fillText(giftText,540,1405);
    const days=Math.max(0,Math.ceil((Date.parse("2026-12-24T23:00:00Z")-Date.now())/86400000));
    const dateText=state.unlocked||days===0?"¡Ya es Navidad!":"Se abren el 25 de diciembre · "+days+" "+(days===1?"día":"días");
    ctx.fillStyle=muted;fit(ctx,dateText,930,38,"400",kalam);ctx.fillText(dateText,540,1465);
-   ctx.fillStyle=ink;fit(ctx,"Déjame un calcetín aquí:",930,42,"700",kalam);ctx.fillText("Déjame un calcetín aquí:",540,1535);
+   ctx.fillStyle=ink;fit(ctx,"Déjame una sorpresa aquí:",930,42,"700",kalam);ctx.fillText("Déjame una sorpresa aquí:",540,1535);
    // Keep the entire lower area empty for a real, clickable Instagram link sticker.
    const blob=await canvasBlob(canvas);if(!modal.open||!preview.isConnected)return;
    shareFile=new File([blob],"mi-chimenea-gamer-playnotes.png",{type:"image/png"});
-   const photo=document.createElement("img");photo.alt="La chimenea de "+tree.name+" · "+count+" "+(count===1?"calcetín":"calcetines");photo.src=canvas.toDataURL("image/png");photo.draggable=true;photo.style.userSelect="auto";photo.style.webkitTouchCallout="default";photo.style.width="min(100%, 300px)";preview.replaceChildren(photo);
+   const photo=document.createElement("img");photo.alt="La chimenea de "+tree.name+" · "+giftCount(count);photo.src=canvas.toDataURL("image/png");photo.draggable=true;photo.style.userSelect="auto";photo.style.webkitTouchCallout="default";photo.style.width="min(100%, 300px)";preview.replaceChildren(photo);
    let native=false;try{native=!!navigator.share&&!!navigator.canShare?.({files:[shareFile]});}catch{}
    const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
    el("#share-actions").innerHTML=(native?button("Compartir imagen","nativeShare"):"")+(mobile?'<p class="small center">Mantén pulsada la imagen para guardarla en Fotos si tu navegador lo permite.</p>':"")+button("Guardar imagen PNG","downloadShare",native||mobile?"secondary":"primary");
   }catch{if(preview.isConnected)preview.textContent="No se pudo generar la imagen. Puedes compartir el enlace igualmente.";}
  }
  function openedGifts(list){
-  openModal("Tus calcetines de Navidad",list?.length?list.map(item=>'<article class="giftcard">'+coverImage(item.coverUrl)+'<div class="giftcard-copy"><h3>'+vs(item.game)+'</h3><p>'+vs(item.message)+'</p><p class="small">De '+vs(item.from||"Anónimo")+'</p>'+(item.kind==="key"?'<p class="small">'+vs(item.platform)+'</p><code>'+vs(item.key)+'</code>':"")+'</div></article>').join(""):"<p>Aún no has recibido calcetines.</p>");
+  openModal("Tus sorpresas de Navidad",list?.length?list.map(item=>'<article class="giftcard">'+coverImage(item.coverUrl)+'<div class="giftcard-copy"><h3>'+vs(item.category==='message'?'Una carta para ti':item.game)+'</h3><p class="small">'+vs(({game:'Videojuego',movie:'Película',series:'Serie',book:'Libro',message:'Mensaje'})[item.category||'game']||'')+'</p><p>'+vs(item.message)+'</p><p class="small">De '+vs(item.from||"Anónimo")+'</p>'+(item.kind==="key"?'<p class="small">'+vs(item.platform)+'</p><code>'+vs(item.key)+'</code>':"")+'</div></article>').join(""):"<p>Aún no has recibido sorpresas.</p>");
  }
  function click(event){
   const themeButton=event.target.closest("[data-theme]");
@@ -329,18 +363,33 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
     if(short&&!id){el("#legacy-recovery").open=true;throw Error("Tu código antiguo necesita el enlace completo de la chimenea. Pégalo debajo del código.");}
     const out=await request("recover",{code:data.code,tree:id});closeModal();state=out;setUrl(state.tree.id);show("tree");message("Has recuperado tu chimenea.");
    }else{
-    const out=await request("gift",{tree:state.tree.id,kind:data.kind,game:data.game,gameId:data.gameId,message:data.message,from:data.from,shape:data.shape,pattern:data.pattern,color:data.color,ribbon:sockRibbon(data.from),platform:data.kind==="key"?data.platform:"",key:data.kind==="key"?data.key:""});
+    const out=await request("gift",{tree:state.tree.id,kind:data.kind,category:data.category,wrap:data.wrap,game:data.game,gameId:data.gameId,message:data.message,from:data.from,shape:data.wrap==="present"?"cube":"game",pattern:data.pattern,color:data.color,ribbon:sockRibbon(data.from,data.wrap),platform:data.kind==="key"?data.platform:"",key:data.kind==="key"?data.key:""});
     closeModal();state.tree=out.tree;show("tree");thanks();status.hidden=true;
    }
   });
  }
- function change(event){
-  if(event.target.id==="gift-kind"){const visible=event.target.value==="key";el("#key-fields").hidden=!visible;el('#key-fields input[name="key"]').required=visible;}
-  if(event.target.closest("#gift-form"))updateGiftPreview();
+ function syncGiftForm(){
+  const form=el("#gift-form");if(!form)return;const f=form.elements,category=f.category.value,isMessage=category==="message",isGame=category==="game";
+  el("#title-field").hidden=isMessage;f.game.disabled=isMessage;f.game.required=!isMessage;
+  el("#title-label").textContent=({game:"El videojuego",movie:"La película",series:"La serie",book:"El libro"})[category]||"";
+  f.game.placeholder=isGame?"Busca un juego en PlayNotes…":"Escribe el título";
+  el("#message-label").textContent=isMessage?"Tu mensaje":"Dedicatoria (opcional)";f.message.required=isMessage;
+  el("#kind-field").hidden=!isGame;if(!isGame)f.kind.value="recommendation";
+  const key=isGame&&f.kind.value==="key";el("#key-fields").hidden=!key;f.key.required=key;f.key.disabled=!key;
+  f.wrap.querySelector('option[value="letter"]').hidden=!isMessage;f.wrap.querySelector('option[value="sock"]').disabled=isMessage;f.wrap.querySelector('option[value="present"]').disabled=isMessage;
+  if(isMessage)f.wrap.value="letter";else if(f.wrap.value==="letter")f.wrap.value="sock";
+  el("#wrap-choice").hidden=isMessage;el("#pattern-field").hidden=isMessage;updateGiftPreview();
  }
- el("#help").onclick=()=>openModal("¿Cómo funciona?",'<p>Crea tu chimenea sin cuenta, personalízala y guarda tu código privado para recuperar la chimenea.</p><p>Comparte tu enlace público. Tus amigos podrán diseñar un calcetín y dejar dentro una recomendación, una dedicatoria o una clave de videojuego.</p><p>El 25 de diciembre podrás abrir tus calcetines. Solo tú puedes leerlos.</p><div class="notice">El código privado no debe aparecer en tu imagen de Instagram ni compartirse.</div>');
+ function change(event){
+  if(event.target.closest("#create-form")&&event.target.name==="name"){scene?.setOwner(event.target.value);return;}
+  const form=event.target.closest("#gift-form");if(!form)return;
+  if(event.target.name==="category"){cancelCatalog();form.elements.gameId.value="";form.elements.game.value="";el("#game-results").replaceChildren();el("#game-results").hidden=true;}
+  syncGiftForm();
+ }
+ el("#help").onclick=()=>openModal("¿Cómo funciona?",'<p>Crea tu chimenea sin cuenta, personalízala y guarda tu código privado para recuperar la chimenea.</p><p>Comparte tu enlace público. Tus amigos podrán dejar videojuegos, películas, series y libros en calcetines o regalos, o escribir cartas con palabras bonitas.</p><p>El 25 de diciembre podrás abrir tus sorpresas. Solo tú puedes leerlos.</p><div class="notice">El código privado no debe aparecer en tu imagen de Instagram ni compartirse.</div>');
  root.addEventListener("click",click);root.addEventListener("submit",submit);root.addEventListener("change",change);root.addEventListener("input",change);
  show();getTree(new URL(location.href).searchParams.get("t")).catch(e=>{if(!disposed)message(e.message,true);});
  return ()=>{disposed=true;scene?.dispose();root.removeEventListener("click",click);root.removeEventListener("submit",submit);root.removeEventListener("change",change);root.removeEventListener("input",change);closeModal();};
 }
 window.PNChristmasMount=W_;})();
+
