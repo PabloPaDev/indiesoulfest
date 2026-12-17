@@ -4255,23 +4255,35 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   download(await canvasBlob(canvas),"codigo-privado-playnotes.png");
  }
  async function prepareShare(){
-  const tree=state.tree;if(!tree)return;
-  openModal("Comparte tu árbol",'<p>Enlace público e imagen para tus Stories.</p><div id="share-preview" class="share-preview" aria-live="polite">Preparando la imagen…</div><input class="share-link" aria-label="Enlace público" readonly value="'+vs(publicLink())+'">'+button("Copiar enlace","copyLink","secondary")+'<div id="share-actions"></div>');
-  if(!scene){el("#share-preview").textContent="En este dispositivo no está disponible la imagen del árbol 3D. Puedes copiar el enlace.";return;}
+  let tree=state.tree;if(!tree)return;
+  openModal("Comparte tu árbol",'<p>Tu imagen para Stories. Guárdala o compártela y añade el enlace de tu árbol como sticker.</p><div id="share-preview" class="share-preview" aria-live="polite">Preparando tu imagen…</div><div id="share-actions"></div><label class="field" style="margin-top:16px">Enlace público de tu árbol<input class="share-link" aria-label="Enlace público" readonly value="'+vs(publicLink())+'"></label>'+button("Copiar enlace para Stories","copyLink","secondary"));
+  const preview=el("#share-preview");
+  if(!scene){preview.textContent="No se puede generar la imagen 3D en este dispositivo. Puedes copiar el enlace.";return;}
   try{
+   // Refresh the public tree before capturing, so recent gifts are included.
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3000);
+   try{
+    const response=await fetch(origin+"?tree="+encodeURIComponent(tree.id),{credentials:"same-origin",cache:"no-store",signal:controller.signal});
+    if(response.ok){const fresh=await response.json();if(fresh.tree?.id===tree.id&&modal.open&&preview.isConnected){state={...state,tree:fresh.tree};tree=state.tree;show("tree");}}
+   }catch{}finally{clearTimeout(timeout);}
    await document.fonts?.ready;
-   if(!modal.open||!el("#share-preview"))return;
+   if(!modal.open||!preview.isConnected)return;
    const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext("2d");grid(ctx,1080,1920);
-   ctx.fillStyle="#20382c";ctx.textAlign="center";fit(ctx,"El árbol de "+tree.name,960,90);ctx.fillText("El árbol de "+tree.name,540,255);
+   ctx.textAlign="center";ctx.textBaseline="alphabetic";
+   ctx.fillStyle="#20382c";fit(ctx,"PlayNotes",850,62,"700","system-ui, sans-serif");ctx.fillText("PlayNotes",540,190);
+   const name="El árbol de "+tree.name;
+   fit(ctx,name,960,90,"700","system-ui, sans-serif");ctx.fillText(name,540,315);
    const img=scene.capture();ctx.save();ctx.beginPath();if(ctx.roundRect)ctx.roundRect(35,365,1010,1047,34);else ctx.rect(35,365,1010,1047);ctx.clip();ctx.drawImage(img,35,365,1010,1047);ctx.restore();
-   ctx.font="400 46px "+fontFamily();ctx.fillText((tree.count||0)+" "+(tree.count===1?"regalo":"regalos")+" bajo el árbol",540,1525);
-   ctx.fillStyle="#486147";fit(ctx,"por PlayNotes",800,62);ctx.fillText("por PlayNotes",540,1695);
-   const blob=await canvasBlob(canvas);if(!modal.open||!el("#share-preview"))return;
-   shareFile=new File([blob],"mi-arbol-gamer-playnotes.png",{type:"image/png"});shareObjectUrl=URL.createObjectURL(blob);
-   el("#share-preview").innerHTML='<img alt="Vista previa del árbol para Instagram Stories" src="'+shareObjectUrl+'">';
-   const data={files:[shareFile],title:"El árbol de "+tree.name,text:"¿Me recomiendas un videojuego esta Navidad?",url:publicLink()};
-   el("#share-actions").innerHTML=button("Descargar imagen de mi árbol","downloadShare")+(navigator.canShare?.(data)?button("Compartir imagen y enlace","nativeShare","secondary"):"");
-  }catch{if(el("#share-preview"))el("#share-preview").textContent="No se pudo generar la imagen. Puedes compartir el enlace igualmente.";}
+   const count=Number(tree.count)||0;
+   ctx.fillStyle="#20382c";fit(ctx,count+" "+(count===1?"regalo":"regalos")+" bajo el árbol",940,56,"700","system-ui, sans-serif");ctx.fillText(count+" "+(count===1?"regalo":"regalos")+" bajo el árbol",540,1500);
+   // Leave the lower safe area clear for the actual clickable Instagram link sticker.
+   const blob=await canvasBlob(canvas);if(!modal.open||!preview.isConnected)return;
+   shareFile=new File([blob],"mi-arbol-gamer-playnotes.png",{type:"image/png"});
+   const photo=document.createElement("img");photo.alt="El árbol de "+tree.name+" · "+count+" "+(count===1?"regalo":"regalos");photo.src=canvas.toDataURL("image/png");photo.draggable=true;photo.style.userSelect="auto";photo.style.webkitTouchCallout="default";photo.style.width="min(100%, 300px)";preview.replaceChildren(photo);
+   let native=false;try{native=!!navigator.share&&!!navigator.canShare?.({files:[shareFile]});}catch{}
+   const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+   el("#share-actions").innerHTML=(native?button("Compartir imagen","nativeShare"):"")+(mobile?'<p class="small center">Mantén pulsada la imagen para guardarla en Fotos si tu navegador lo permite.</p>':"")+button("Guardar imagen PNG","downloadShare",native||mobile?"secondary":"primary");
+  }catch{if(preview.isConnected)preview.textContent="No se pudo generar la imagen. Puedes compartir el enlace igualmente.";}
  }
  function openedGifts(list){
   openModal("Tus regalos de Navidad",list?.length?list.map(item=>'<article class="giftcard">'+coverImage(item.coverUrl)+'<div class="giftcard-copy"><h3>'+vs(item.game)+'</h3><p>'+vs(item.message)+'</p><p class="small">De '+vs(item.from||"Anónimo")+'</p>'+(item.kind==="key"?'<p class="small">'+vs(item.platform)+'</p><code>'+vs(item.key)+'</code>':"")+'</div></article>').join(""):"<p>Aún no has recibido regalos.</p>");
@@ -4290,7 +4302,7 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
    else if(action==="savePrivate"){await savePrivate();}
    else if(action==="share"){await prepareShare();}
    else if(action==="downloadShare"&&shareFile){download(shareFile,shareFile.name);}
-   else if(action==="nativeShare"&&shareFile){try{await navigator.share({files:[shareFile],title:"El árbol de "+state.tree.name,text:"¿Me recomiendas un videojuego esta Navidad?",url:publicLink()});}catch(e){if(e.name!=="AbortError")throw Error("No se pudo compartir automáticamente. Descarga la imagen y copia el enlace.");}}
+   else if(action==="nativeShare"&&shareFile){try{await navigator.share({files:[shareFile]});}catch(e){if(e.name!=="AbortError")message("No se pudo abrir la opción de compartir. Mantén pulsada la imagen para guardarla o usa Guardar imagen PNG.",true);}}
    else if(action==="code"){const res=await request("code");privateCode(res.code);}
    else if(action==="logout"){await request("logout");state={tree:null,owner:false,unlocked:false};setUrl(null);show("home");message("Has salido. Guarda bien tu código y enlace.");}
    else if(action==="open"){const res=await request("open",{tree:state.tree.id});openedGifts(res.gifts);}
