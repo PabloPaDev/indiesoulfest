@@ -29,7 +29,7 @@ function lightString(ctx,x,y,w,count,t,drop=34){
  for(let i=0;i<count;i++){const u=(i+.5)/count,px=x+w*u,py=y+4*drop*u*(1-u),color=colors[i%4];ctx.fillStyle='#746042';ctx.fillRect(px-3,py-2,6,8);ctx.shadowBlur=13+5*Math.sin(t*1.7+i);ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(px,py+8,5.5,9,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff9';ctx.beginPath();ctx.ellipse(px-1.6,py+4,1.5,3,0,0,Math.PI*2);ctx.fill();}ctx.restore();
 }
 function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t){
- ctx.clearRect(0,0,w,h);ctx.save();const rows=Math.max(0,Math.ceil((gifts.length-6)/6));const logicalH=910+rows*158;const scale=Math.min(w/900,h/logicalH);ctx.translate((w-900*scale)/2,(h-logicalH*scale)/2);ctx.scale(scale,scale);
+ ctx.clearRect(0,0,w,h);ctx.save();const rows=Math.max(0,Math.ceil((gifts.length-6)/6));const logicalH=790+rows*158;const scale=Math.min(w/900,h/logicalH);ctx.translate((w-900*scale)/2,(h-logicalH*scale)/2);ctx.scale(scale,scale);ctx.translate(0,-120);
  const palette={classic:['#7e5140','#b56e51','#d18b68','#694533','#4c352a'],winter:['#687d78','#94aaa0','#c8d4c6','#526760','#35483f'],magic:['#6d576e','#a18ba0','#c6b0bd','#514050','#392e42']}[theme]||['#7e5140','#b56e51','#d18b68','#694533','#4c352a'];
  // A softly lit wall, without a card or platform, and a long solid mantel.
  const glow=ctx.createRadialGradient(450,510,10,450,510,490);glow.addColorStop(0,'#e7b16a45');glow.addColorStop(1,'#e7b16a00');ctx.fillStyle=glow;ctx.fillRect(0,0,900,910);
@@ -39,8 +39,6 @@ function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t){
  ctx.save();ctx.beginPath();ctx.roundRect(83,241,734,567,8);ctx.clip();ctx.fillStyle='#49372b35';ctx.fillRect(83,241,734,567);
  for(let row=0;row<12;row++)for(let col=-1;col<9;col++){const x=85+col*94+(row%2?47:0),y=242+row*49;rounded(ctx,x+3,y+3,88,43,5,grad(ctx,x,y,88,43,[palette[2],palette[1],palette[0]]));ctx.fillStyle='#fff2';ctx.fillRect(x+8,y+5,73,2);}
  ctx.restore();
- // A second string frames the heading and fills the space above the mantel.
- lightString(ctx,94,34,712,17,t,21);
  // arch recessed into the brickwork
  const arch=(x,y,w,bottom)=>{ctx.beginPath();ctx.moveTo(x,bottom);ctx.lineTo(x,y+w/2);ctx.arc(x+w/2,y+w/2,w/2,Math.PI,0);ctx.lineTo(x+w,bottom);ctx.closePath();};
  arch(229,369,442,800);ctx.fillStyle=palette[4];ctx.fill();arch(254,391,392,796);ctx.fillStyle=grad(ctx,254,391,392,405,['#2d2421','#140f0f','#4b2820']);ctx.fill();
@@ -57,13 +55,13 @@ function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t){
  for(let i=0;i<61;i++){const u=i/60,x=70+760*u,y=174+146*u*(1-u);ctx.strokeStyle=i%2?'#456c4b':'#365740';ctx.lineWidth=4;for(let j=-1;j<=1;j+=2){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+j*12,y-11-(i%3)*3);ctx.stroke();}}
  lightString(ctx,70,181,760,({few:13,normal:23,many:33})[balls]||23,t,38);
  ctx.fillStyle='#b64a43';ctx.beginPath();ctx.moveTo(450,211);ctx.bezierCurveTo(413,182,397,198,413,226);ctx.lineTo(450,223);ctx.bezierCurveTo(490,198,502,182,487,226);ctx.lineTo(450,223);ctx.fill();rounded(ctx,444,208,12,15,3,'#d7a563');
- if(topper==='diamond'||topper==='snowflake'){ctx.fillStyle='#f8e2a5';ctx.font='28px serif';ctx.textAlign='center';ctx.fillText(topper==='diamond'?'◆':'❄',450,151);}else{ctx.fillStyle='#e5c27b';ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('★',450,151);}
+ if(topper==='diamond'||topper==='snowflake'){ctx.fillStyle='#f8e2a5';ctx.font='28px serif';ctx.textAlign='center';ctx.fillText(topper==='diamond'?'◆':'❄',450,178);}else{ctx.fillStyle='#e5c27b';ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('★',450,178);}
  // Fireplace stays readable even when the owner has many gifts: overflow hangs on additional rails.
  for(let row=0;row<=rows;row++){const list=gifts.slice(row*6,row*6+6);if(!list.length)continue;const y=row===0?246:890+(row-1)*158;const pitch=Math.min(125,690/list.length);if(row){rounded(ctx,105,y-14,690,11,5,'#8e684d');}list.forEach((spec,i)=>drawSock(ctx,450+(i-(list.length-1)/2)*pitch,y,row===0?.91:.94,spec));}
  ctx.restore();
 }
 function Eu(root){const stage=root.querySelector('#stage'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas no disponible');canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Chimenea navideña con calcetines');stage.prepend(canvas);root.querySelector('#loading').hidden=true;stage.dataset.ready='true';let theme='classic',balls='normal',topper='star',gifts=[],frame=0,last=0,stopped=false;
- function resize(){const rows=Math.max(0,Math.ceil((gifts.length-6)/6));stage.style.aspectRatio='900 / '+(910+rows*158);const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));render(performance.now());}
+ function resize(){const rows=Math.max(0,Math.ceil((gifts.length-6)/6));stage.style.aspectRatio='900 / '+(790+rows*158);const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));render(performance.now());}
  function render(now){paintFireplace(ctx,canvas.width,canvas.height,theme,balls,topper,gifts,now/1000);}
  const observer=new ResizeObserver(resize);observer.observe(stage);resize();function tick(now){if(stopped)return;if(!document.hidden&&!(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)&&now-last>66){last=now;render(now);}frame=requestAnimationFrame(tick);}frame=requestAnimationFrame(tick);
  return {setTheme(v){theme=v;render(performance.now());},setDecorations(a,b){balls=a;topper=b;render(performance.now());},setGifts(v){gifts=(Array.isArray(v)?v.slice(0,36):Array.from({length:Math.min(36,Math.max(0,Number(v)||0))},()=>null)).map(sockSpec);resize();},setVisitorMode(){},capture(){const c=document.createElement('canvas');c.width=1080;c.height=1120;paintFireplace(c.getContext('2d'),1080,1120,theme,balls,topper,gifts,2);return c;},dispose(){stopped=true;cancelAnimationFrame(frame);observer.disconnect();canvas.remove();}};
