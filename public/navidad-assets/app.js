@@ -29,10 +29,16 @@ function lightString(ctx,x,y,w,count,t,drop=34){
  for(let i=0;i<count;i++){const u=(i+.5)/count,px=x+w*u,py=y+4*drop*u*(1-u),color=colors[i%4];ctx.fillStyle='#746042';ctx.fillRect(px-3,py-2,6,8);ctx.shadowBlur=13+5*Math.sin(t*1.7+i);ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(px,py+8,5.5,9,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff9';ctx.beginPath();ctx.ellipse(px-1.6,py+4,1.5,3,0,0,Math.PI*2);ctx.fill();}ctx.restore();
 }
 function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t){
- ctx.clearRect(0,0,w,h);ctx.save();const rows=Math.max(0,Math.ceil((gifts.length-6)/6));const logicalH=790+rows*158;const scale=Math.min(w/900,h/logicalH);ctx.translate((w-900*scale)/2,(h-logicalH*scale)/2);ctx.scale(scale,scale);ctx.translate(0,-120);
+ ctx.clearRect(0,0,w,h);ctx.save();const rows=Math.max(0,Math.ceil((gifts.length-6)/6));const logicalH=910+rows*158;const scale=Math.min(w/900,h/logicalH);ctx.translate((w-900*scale)/2,(h-logicalH*scale)/2);ctx.scale(scale,scale);
  const palette={classic:['#7e5140','#b56e51','#d18b68','#694533','#4c352a'],winter:['#687d78','#94aaa0','#c8d4c6','#526760','#35483f'],magic:['#6d576e','#a18ba0','#c6b0bd','#514050','#392e42']}[theme]||['#7e5140','#b56e51','#d18b68','#694533','#4c352a'];
  // A softly lit wall, without a card or platform, and a long solid mantel.
  const glow=ctx.createRadialGradient(450,510,10,450,510,490);glow.addColorStop(0,'#e7b16a45');glow.addColorStop(1,'#e7b16a00');ctx.fillStyle=glow;ctx.fillRect(0,0,900,910);
+ // Upper chimney breast: a narrower masonry stack with a projecting stone cap.
+ ctx.save();ctx.shadowColor='#392c2540';ctx.shadowBlur=19;ctx.shadowOffsetX=8;ctx.shadowOffsetY=9;rounded(ctx,242,20,416,179,11,palette[0]);ctx.restore();
+ rounded(ctx,242,20,416,179,9,grad(ctx,242,20,416,179,[palette[2],palette[1],palette[0]]));
+ ctx.save();ctx.beginPath();ctx.roundRect(247,29,406,166,5);ctx.clip();ctx.fillStyle='#49372b35';ctx.fillRect(247,29,406,166);
+ for(let row=0;row<4;row++)for(let col=-1;col<6;col++){const x=247+col*94+(row%2?47:0),y=30+row*43;rounded(ctx,x+3,y+3,88,37,5,grad(ctx,x,y,88,37,[palette[2],palette[1],palette[0]]));ctx.fillStyle='#fff2';ctx.fillRect(x+8,y+5,73,2);}
+ ctx.restore();rounded(ctx,227,11,446,24,7,grad(ctx,227,11,446,24,['#e7d4b8','#d0b596','#917359']));rounded(ctx,227,11,446,6,3,'#eadac0');
  ctx.save();ctx.shadowColor='#392c2560';ctx.shadowBlur=32;ctx.shadowOffsetY=16;rounded(ctx,79,220,742,604,24,palette[0]);ctx.restore();
  rounded(ctx,79,220,742,604,20,grad(ctx,79,220,742,604,[palette[2],palette[1],palette[0]]));
  // staggered masonry with bevel highlights
@@ -55,13 +61,13 @@ function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t){
  for(let i=0;i<61;i++){const u=i/60,x=70+760*u,y=174+146*u*(1-u);ctx.strokeStyle=i%2?'#456c4b':'#365740';ctx.lineWidth=4;for(let j=-1;j<=1;j+=2){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+j*12,y-11-(i%3)*3);ctx.stroke();}}
  lightString(ctx,70,181,760,({few:13,normal:23,many:33})[balls]||23,t,38);
  ctx.fillStyle='#b64a43';ctx.beginPath();ctx.moveTo(450,211);ctx.bezierCurveTo(413,182,397,198,413,226);ctx.lineTo(450,223);ctx.bezierCurveTo(490,198,502,182,487,226);ctx.lineTo(450,223);ctx.fill();rounded(ctx,444,208,12,15,3,'#d7a563');
- if(topper==='diamond'||topper==='snowflake'){ctx.fillStyle='#f8e2a5';ctx.font='28px serif';ctx.textAlign='center';ctx.fillText(topper==='diamond'?'◆':'❄',450,178);}else{ctx.fillStyle='#e5c27b';ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('★',450,178);}
+ ctx.save();ctx.shadowColor='#392c2555';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#f5d795';ctx.font='50px serif';ctx.textAlign='center';ctx.fillText(topper==='diamond'?'◆':topper==='snowflake'?'❄':'★',450,135);ctx.restore();
  // Fireplace stays readable even when the owner has many gifts: overflow hangs on additional rails.
  for(let row=0;row<=rows;row++){const list=gifts.slice(row*6,row*6+6);if(!list.length)continue;const y=row===0?246:890+(row-1)*158;const pitch=Math.min(125,690/list.length);if(row){rounded(ctx,105,y-14,690,11,5,'#8e684d');}list.forEach((spec,i)=>drawSock(ctx,450+(i-(list.length-1)/2)*pitch,y,row===0?.91:.94,spec));}
  ctx.restore();
 }
 function Eu(root){const stage=root.querySelector('#stage'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas no disponible');canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Chimenea navideña con calcetines');stage.prepend(canvas);root.querySelector('#loading').hidden=true;stage.dataset.ready='true';let theme='classic',balls='normal',topper='star',gifts=[],frame=0,last=0,stopped=false;
- function resize(){const rows=Math.max(0,Math.ceil((gifts.length-6)/6));stage.style.aspectRatio='900 / '+(790+rows*158);const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));render(performance.now());}
+ function resize(){const rows=Math.max(0,Math.ceil((gifts.length-6)/6));stage.style.aspectRatio='900 / '+(910+rows*158);const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));render(performance.now());}
  function render(now){paintFireplace(ctx,canvas.width,canvas.height,theme,balls,topper,gifts,now/1000);}
  const observer=new ResizeObserver(resize);observer.observe(stage);resize();function tick(now){if(stopped)return;if(!document.hidden&&!(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)&&now-last>66){last=now;render(now);}frame=requestAnimationFrame(tick);}frame=requestAnimationFrame(tick);
  return {setTheme(v){theme=v;render(performance.now());},setDecorations(a,b){balls=a;topper=b;render(performance.now());},setGifts(v){gifts=(Array.isArray(v)?v.slice(0,36):Array.from({length:Math.min(36,Math.max(0,Number(v)||0))},()=>null)).map(sockSpec);resize();},setVisitorMode(){},capture(){const c=document.createElement('canvas');c.width=1080;c.height=1120;paintFireplace(c.getContext('2d'),1080,1120,theme,balls,topper,gifts,2);return c;},dispose(){stopped=true;cancelAnimationFrame(frame);observer.disconnect();canvas.remove();}};
@@ -72,7 +78,7 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
  const view=el("#view"),modal=el("#modal"),status=el("#status"),heading=el("#tree-heading"),stage=el("#stage");
  const origin="/api/navidad",donation="https://www.buymeacoffee.com/playnotes";
  let scene,state={tree:null,owner:false,unlocked:false},mode="home",theme="classic",balls="normal",topper="star",code="",busy=false,disposed=false,shareFile=null,privateFile=null,shareObjectUrl="",cancelCatalog=()=>{};
- try{scene=Eu(root);}catch(error){el("#loading").textContent="La chimenea no está disponible en este dispositivo. Aún puedes dejar regalos.";}
+ try{scene=Eu(root);}catch(error){el("#loading").textContent="La chimenea no está disponible en este dispositivo. Aún puedes dejar calcetines.";}
  const button=(label,action,style="primary")=>'<button type="button" class="'+style+'" data-act="'+action+'">'+label+'</button>';
  function message(text,isError=false){
   status.textContent=text;status.hidden=!text;status.className=isError?"error":"";
@@ -115,7 +121,7 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   stage.before(heading);
   if(next==="home"){
    scene?.setTheme("classic");scene?.setDecorations("normal","star");scene?.setGifts([{color:"#af4245",pattern:"stars",ribbon:sockRibbon("P")},{color:"#436b63",pattern:"pixels",ribbon:sockRibbon("S")},{color:"#3d5d83",pattern:"snow",ribbon:sockRibbon("M")}]);
-   el("#heading").textContent="Tu chimenea gamer";el("#subtitle").textContent="Esta Navidad, tus amigos pueden recomendarte videojuegos o dejarte un regalo de verdad.";
+   el("#heading").textContent="Tu chimenea gamer";el("#subtitle").textContent="Esta Navidad, tus amigos pueden dejarte calcetines con recomendaciones o claves de videojuegos.";
    view.innerHTML=button("Crear mi chimenea","create")+button("Ya tengo una chimenea","recover","secondary")+'<p class="small center" style="margin-top:12px">Gratis, sin crear cuenta.</p>';return;
   }
   if(next==="create"){
@@ -130,9 +136,9 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   el("#heading").textContent="La chimenea de "+tree.name;
   let created="";if(tree.createdAt){const d=new Date(tree.createdAt);if(!isNaN(d.getTime()))created="Creada el "+d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});}
   el("#subtitle").textContent=created||(state.owner?"Tu rincón navideño de videojuegos":"");
-  const info='<div class="tree-summary"><strong>'+count+" "+(visitor?(count===1?"videojuego":"videojuegos"):(count===1?"regalo":"regalos"))+' en la chimenea</strong><p>'+countdown()+'</p>'+(count>36?'<p class="small">Se muestran los primeros 36 calcetines.</p>':"")+'</div>';
-  if(state.owner)view.innerHTML=info+(state.unlocked?button("Abrir mis regalos","open"):"")+button("Compartir mi chimenea","share")+button("Mi código de acceso","code","secondary")+button("Salir de mi chimenea","logout","quiet");
-  else view.innerHTML=info+'<div class="visitor-actions">'+button('Regala un juego<span style="display:block;font-size:13px;font-weight:400;line-height:1.35;margin-top:3px">Una recomendación o una clave, lo que te apetezca.</span>',"gift")+button("Crear mi chimenea","create","secondary")+'</div>'+button("Recuperar mi chimenea","recover","quiet");
+  const info='<div class="tree-summary"><strong>'+count+" "+(count===1?"calcetín":"calcetines")+' en la chimenea</strong><p>'+countdown()+'</p>'+(count>36?'<p class="small">Se muestran los primeros 36 calcetines.</p>':"")+'</div>';
+  if(state.owner)view.innerHTML=info+(state.unlocked?button("Abrir mis calcetines","open"):"")+button("Compartir mi chimenea","share")+button("Mi código de acceso","code","secondary")+button("Salir de mi chimenea","logout","quiet");
+  else view.innerHTML=info+'<div class="visitor-actions">'+button('Deja un calcetín<span style="display:block;font-size:13px;font-weight:400;line-height:1.35;margin-top:3px">Una recomendación o una clave, lo que te apetezca.</span>',"gift")+button("Crear mi chimenea","create","secondary")+'</div>'+button("Recuperar mi chimenea","recover","quiet");
  }
  async function request(action,data={}){
   const res=await fetch(origin,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({action,...data})});
@@ -198,11 +204,11 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   el("#package-caption").textContent=form.elements.pattern.selectedOptions[0].textContent+(initialOf(data.get("from"))?" · "+initialOf(data.get("from")):" · Sin inicial");
  }
  function gift(){
-  openModal("Regala un juego",'<form id="gift-form"><label class="field">El videojuego<input name="game" maxlength="100" required autocomplete="off" placeholder="Busca un juego en PlayNotes…"></label><input type="hidden" name="gameId"><div id="game-results" class="game-results" aria-live="polite" hidden></div><label class="field">Dedicatoria<textarea name="message" maxlength="500" required placeholder="¿Por qué le recomiendas este juego?"></textarea></label><div class="gift-options"><label class="field">Tu nombre <span class="optional">(opcional)</span><input name="from" maxlength="40" placeholder="Anónimo"><span class="small">La inicial aparecerá en el calcetín público. Puedes dejarlo vacío.</span></label><label class="field">Tipo de regalo<select name="kind" id="gift-kind"><option value="recommendation">Recomendación</option><option value="key">Incluye una clave</option></select></label></div><div id="key-fields" hidden><label class="field">Plataforma<select name="platform"><option>Steam</option><option>PlayStation</option><option>Xbox / Microsoft Store</option><option>Nintendo eShop</option><option>GOG</option><option>Epic Games Store</option><option>EA app</option><option>Ubisoft Connect</option><option>Battle.net</option><option>itch.io</option><option>Otra</option></select></label><label class="field">Clave del juego<input name="key" maxlength="120" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX"></label><p class="small">Solo claves de juegos que tengas derecho a regalar. No introduzcas contraseñas.</p></div><fieldset class="wrap-options"><legend>Diseña tu calcetín</legend><div class="wrap-editor"><div class="package-display"><canvas id="package-preview" width="210" height="245" aria-label="Vista previa del calcetín"></canvas><div id="package-caption" class="small center" aria-live="polite"></div></div><div class="wrap-fields"><input type="hidden" name="shape" value="game"><label class="field">Estampado<select name="pattern"><option value="plain">Liso</option><option value="stars">Estrellas</option><option value="dots">Puntos</option><option value="stripes">Rayas</option><option value="pixels">Píxeles</option><option value="snow">Nieve</option></select></label><label class="field">Color del calcetín<input type="color" name="color" value="#a83e39"></label></div></div></fieldset><button type="submit" class="primary">Enviar mi regalo</button></form>');
+  openModal("Deja un calcetín",'<form id="gift-form"><label class="field">El videojuego<input name="game" maxlength="100" required autocomplete="off" placeholder="Busca un juego en PlayNotes…"></label><input type="hidden" name="gameId"><div id="game-results" class="game-results" aria-live="polite" hidden></div><label class="field">Dedicatoria<textarea name="message" maxlength="500" required placeholder="¿Por qué le recomiendas este juego?"></textarea></label><div class="gift-options"><label class="field">Tu nombre <span class="optional">(opcional)</span><input name="from" maxlength="40" placeholder="Anónimo"><span class="small">La inicial aparecerá en el calcetín público. Puedes dejarlo vacío.</span></label><label class="field">¿Qué hay dentro?<select name="kind" id="gift-kind"><option value="recommendation">Recomendación</option><option value="key">Incluye una clave</option></select></label></div><div id="key-fields" hidden><label class="field">Plataforma<select name="platform"><option>Steam</option><option>PlayStation</option><option>Xbox / Microsoft Store</option><option>Nintendo eShop</option><option>GOG</option><option>Epic Games Store</option><option>EA app</option><option>Ubisoft Connect</option><option>Battle.net</option><option>itch.io</option><option>Otra</option></select></label><label class="field">Clave del juego<input name="key" maxlength="120" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX"></label><p class="small">Solo claves de juegos que tengas derecho a compartir. No introduzcas contraseñas.</p></div><fieldset class="wrap-options"><legend>Diseña tu calcetín</legend><div class="wrap-editor"><div class="package-display"><canvas id="package-preview" width="210" height="245" aria-label="Vista previa del calcetín"></canvas><div id="package-caption" class="small center" aria-live="polite"></div></div><div class="wrap-fields"><input type="hidden" name="shape" value="game"><label class="field">Estampado<select name="pattern"><option value="plain">Liso</option><option value="stars">Estrellas</option><option value="dots">Puntos</option><option value="stripes">Rayas</option><option value="pixels">Píxeles</option><option value="snow">Nieve</option></select></label><label class="field">Color del calcetín<input type="color" name="color" value="#a83e39"></label></div></div></fieldset><button type="submit" class="primary">Colgar mi calcetín</button></form>');
   wireCatalog();updateGiftPreview();
  }
  function thanks(){
-  openModal("¡Gracias por dejar tu regalo!",'<div class="thanks-icon" aria-hidden="true">🎁</div><p class="center">Tu calcetín ya está en la chimenea de '+vs(state.tree.name)+'. '+(state.unlocked?"Ya puede abrirlo.":"Lo abrirá el 25 de diciembre.")+'</p>'+button("Crear mi propia chimenea","create")+'<a class="secondary donation-link" href="'+donation+'" target="_blank" rel="noopener noreferrer">🎮 Apoya el proyecto</a><p class="small center">Si te ha gustado esta iniciativa navideña, puedes ayudarme a seguir creando proyectos gratuitos como este.</p>'+button("Volver a la chimenea","close","quiet"));
+  openModal("¡Gracias por colgar tu calcetín!",'<div class="thanks-icon" aria-hidden="true">🧦</div><p class="center">Tu calcetín ya está en la chimenea de '+vs(state.tree.name)+'. '+(state.unlocked?"Ya puede abrirlo.":"Lo abrirá el 25 de diciembre.")+'</p>'+button("Crear mi propia chimenea","create")+'<a class="secondary donation-link" href="'+donation+'" target="_blank" rel="noopener noreferrer">🎮 Apoya el proyecto</a><p class="small center">Si te ha gustado esta iniciativa navideña, puedes ayudarme a seguir creando proyectos gratuitos como este.</p>'+button("Volver a la chimenea","close","quiet"));
  }
  function fontFamily(){return getComputedStyle(root).getPropertyValue("--font-kalam").trim()||"Kalam, cursive";}
  function grid(ctx,width,height){
@@ -271,23 +277,23 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
    fit(ctx,"La chimenea de",920,75,"400",kalam);ctx.fillText("La chimenea de",540,318);
    fit(ctx,String(tree.name),930,108,"700",kalam);ctx.fillText(String(tree.name),540,424);
    const count=Number(tree.count)||0;
-   const giftText=count===0?"Todavía no hay regalos.":count===1?"1 regalo en la chimenea":count+" regalos en la chimenea";
+   const giftText=count===0?"Todavía no hay calcetines.":count===1?"1 calcetín en la chimenea":count+" calcetines en la chimenea";
    ctx.fillStyle=ink;fit(ctx,giftText,930,57,"700",kalam);ctx.fillText(giftText,540,1450);
    const days=Math.max(0,Math.ceil((Date.parse("2026-12-24T23:00:00Z")-Date.now())/86400000));
    const dateText=state.unlocked||days===0?"¡Ya es Navidad!":"Se abren el 25 de diciembre · "+days+" "+(days===1?"día":"días");
    ctx.fillStyle=muted;fit(ctx,dateText,930,38,"400",kalam);ctx.fillText(dateText,540,1510);
-   ctx.fillStyle=ink;fit(ctx,"Déjame un videojuego aquí:",930,42,"700",kalam);ctx.fillText("Déjame un videojuego aquí:",540,1580);
+   ctx.fillStyle=ink;fit(ctx,"Déjame un calcetín aquí:",930,42,"700",kalam);ctx.fillText("Déjame un calcetín aquí:",540,1580);
    // Keep the entire lower area empty for a real, clickable Instagram link sticker.
    const blob=await canvasBlob(canvas);if(!modal.open||!preview.isConnected)return;
    shareFile=new File([blob],"mi-chimenea-gamer-playnotes.png",{type:"image/png"});
-   const photo=document.createElement("img");photo.alt="La chimenea de "+tree.name+" · "+count+" "+(count===1?"regalo":"regalos");photo.src=canvas.toDataURL("image/png");photo.draggable=true;photo.style.userSelect="auto";photo.style.webkitTouchCallout="default";photo.style.width="min(100%, 300px)";preview.replaceChildren(photo);
+   const photo=document.createElement("img");photo.alt="La chimenea de "+tree.name+" · "+count+" "+(count===1?"calcetín":"calcetines");photo.src=canvas.toDataURL("image/png");photo.draggable=true;photo.style.userSelect="auto";photo.style.webkitTouchCallout="default";photo.style.width="min(100%, 300px)";preview.replaceChildren(photo);
    let native=false;try{native=!!navigator.share&&!!navigator.canShare?.({files:[shareFile]});}catch{}
    const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
    el("#share-actions").innerHTML=(native?button("Compartir imagen","nativeShare"):"")+(mobile?'<p class="small center">Mantén pulsada la imagen para guardarla en Fotos si tu navegador lo permite.</p>':"")+button("Guardar imagen PNG","downloadShare",native||mobile?"secondary":"primary");
   }catch{if(preview.isConnected)preview.textContent="No se pudo generar la imagen. Puedes compartir el enlace igualmente.";}
  }
  function openedGifts(list){
-  openModal("Tus regalos de Navidad",list?.length?list.map(item=>'<article class="giftcard">'+coverImage(item.coverUrl)+'<div class="giftcard-copy"><h3>'+vs(item.game)+'</h3><p>'+vs(item.message)+'</p><p class="small">De '+vs(item.from||"Anónimo")+'</p>'+(item.kind==="key"?'<p class="small">'+vs(item.platform)+'</p><code>'+vs(item.key)+'</code>':"")+'</div></article>').join(""):"<p>Aún no has recibido regalos.</p>");
+  openModal("Tus calcetines de Navidad",list?.length?list.map(item=>'<article class="giftcard">'+coverImage(item.coverUrl)+'<div class="giftcard-copy"><h3>'+vs(item.game)+'</h3><p>'+vs(item.message)+'</p><p class="small">De '+vs(item.from||"Anónimo")+'</p>'+(item.kind==="key"?'<p class="small">'+vs(item.platform)+'</p><code>'+vs(item.key)+'</code>':"")+'</div></article>').join(""):"<p>Aún no has recibido calcetines.</p>");
  }
  function click(event){
   const themeButton=event.target.closest("[data-theme]");
@@ -332,7 +338,7 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   if(event.target.id==="gift-kind"){const visible=event.target.value==="key";el("#key-fields").hidden=!visible;el('#key-fields input[name="key"]').required=visible;}
   if(event.target.closest("#gift-form"))updateGiftPreview();
  }
- el("#help").onclick=()=>openModal("¿Cómo funciona?",'<p>Crea tu chimenea sin cuenta, personalízala y guarda tu código privado para recuperar la chimenea.</p><p>Comparte tu enlace público. Tus amigos podrán recomendarte un videojuego y dejarte una dedicatoria, o regalarte una clave.</p><p>El 25 de diciembre podrás abrir los regalos. Solo tú puedes leerlos.</p><div class="notice">El código privado no debe aparecer en tu imagen de Instagram ni compartirse.</div>');
+ el("#help").onclick=()=>openModal("¿Cómo funciona?",'<p>Crea tu chimenea sin cuenta, personalízala y guarda tu código privado para recuperar la chimenea.</p><p>Comparte tu enlace público. Tus amigos podrán diseñar un calcetín y dejar dentro una recomendación, una dedicatoria o una clave de videojuego.</p><p>El 25 de diciembre podrás abrir tus calcetines. Solo tú puedes leerlos.</p><div class="notice">El código privado no debe aparecer en tu imagen de Instagram ni compartirse.</div>');
  root.addEventListener("click",click);root.addEventListener("submit",submit);root.addEventListener("change",change);root.addEventListener("input",change);
  show();getTree(new URL(location.href).searchParams.get("t")).catch(e=>{if(!disposed)message(e.message,true);});
  return ()=>{disposed=true;scene?.dispose();root.removeEventListener("click",click);root.removeEventListener("submit",submit);root.removeEventListener("change",change);root.removeEventListener("input",change);closeModal();};
