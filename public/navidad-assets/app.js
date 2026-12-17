@@ -4227,7 +4227,7 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   wireCatalog();updateGiftPreview();
  }
  function thanks(){
-  openModal("¡Gracias por dejar tu regalo!",'<div class="thanks-icon" aria-hidden="true">🎁</div><p class="center">Tu regalo ya está bajo el árbol de '+vs(state.tree.name)+'. '+(state.unlocked?"Ya puede abrirlo.":"Lo abrirá el 25 de diciembre.")+'</p>'+button("Crear mi propio árbol","create")+'<a class="secondary donation-link" href="'+donation+'" target="_blank" rel="noopener noreferrer">🎮 Apoya el proyecto</a><p class="small center">Si te ha gustado esta iniciativa navideña, puedes ayudarnos a seguir creando proyectos gratuitos como este.</p>'+button("Volver al árbol","close","quiet"));
+  openModal("¡Gracias por dejar tu regalo!",'<div class="thanks-icon" aria-hidden="true">🎁</div><p class="center">Tu regalo ya está bajo el árbol de '+vs(state.tree.name)+'. '+(state.unlocked?"Ya puede abrirlo.":"Lo abrirá el 25 de diciembre.")+'</p>'+button("Crear mi propio árbol","create")+'<a class="secondary donation-link" href="'+donation+'" target="_blank" rel="noopener noreferrer">🎮 Apoya el proyecto</a><p class="small center">Si te ha gustado esta iniciativa navideña, puedes ayudarme a seguir creando proyectos gratuitos como este.</p>'+button("Volver al árbol","close","quiet"));
  }
  function fontFamily(){return getComputedStyle(root).getPropertyValue("--font-kalam").trim()||"Kalam, cursive";}
  function grid(ctx,width,height){
