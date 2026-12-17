@@ -4142,7 +4142,17 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
  el("#close").onclick=closeModal;modal.addEventListener("cancel",event=>{event.preventDefault();closeModal();});
  function publicLink(id=state.tree?.id){const url=new URL(location.pathname,location.origin);if(id)url.searchParams.set("t",id);return url.href;}
  function setUrl(id){history.replaceState(null,"",publicLink(id||""));}
- function treeIdFromInput(value){const raw=String(value||"").trim();if(/^[a-f0-9]{20}$/.test(raw))return raw;try{const u=new URL(raw);const id=u.searchParams.get("t");return id&&/^[a-f0-9]{20}$/.test(id)?id:null;}catch{return null;}}
+ function treeIdFromInput(value){
+  let raw=String(value||"").trim();
+  for(let i=0;i<3;i++){
+   const compact=raw.replace(/\s/g,"");
+   if(/^[a-f0-9]{20}$/i.test(compact))return compact.toLowerCase();
+   try{const id=new URL(compact).searchParams.get("t");if(id&&/^[a-f0-9]{20}$/i.test(id))return id.toLowerCase();}catch{}
+   const match=compact.match(/(?:[?&]|^)t=([a-f0-9]{20})(?![a-f0-9])/i);if(match)return match[1].toLowerCase();
+   try{const decoded=decodeURIComponent(raw);if(decoded===raw)break;raw=decoded;}catch{break;}
+  }
+  return null;
+ }
  const themeChoices=()=>'<div class="label">Color del árbol</div><div class="themes">'+[["classic","Clásico","#1faa6a"],["winter","Nevado","#6ea6ae"],["magic","Mágico","#7664b7"]].map(([value,label,color])=>'<button type="button" class="'+(theme===value?"selected":"")+'" data-theme="'+value+'" aria-pressed="'+(theme===value)+'"><span class="swatch" style="background:'+color+'"></span>'+label+'</button>').join("")+'</div>';
  function choiceRow(label,key,options,current){return '<div class="label">'+label+'</div><div class="themes">'+options.map(([value,name])=>'<button type="button" class="'+(current===value?"selected":"")+'" data-deco="'+key+'" data-value="'+value+'" aria-pressed="'+(current===value)+'">'+name+'</button>').join("")+'</div>';}
  function countdown(){
@@ -4196,11 +4206,11 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   }
  }
  function privateCode(value){
-  openModal("Guarda tu código de acceso",'<p>Guarda esta imagen privada. Necesitarás el enlace de tu árbol y el código para entrar desde otro dispositivo.</p><div class="private-card"><span>Código de acceso</span><strong class="private-code">'+vs(value)+'</strong><span>Enlace a tu árbol</span><a class="private-url" href="'+vs(publicLink())+'">'+vs(publicLink())+'</a></div><div class="notice">No compartas esta imagen. Si pierdes el código y tu sesión, no podremos recuperar tu árbol.</div>'+button("Guardar como imagen","savePrivate")+button("Copiar código de acceso","copyCode","secondary")+button("Copiar enlace de mi árbol","copyLink","secondary")+button("Ya lo he guardado","close","quiet"));code=value;
+  openModal("Guarda tu código de acceso",'<p>Guarda esta imagen privada. Tu código te permite recuperar el árbol; si tu código tiene 8 caracteres, conserva también el enlace.</p><div class="private-card"><span>Código de acceso</span><strong class="private-code">'+vs(value)+'</strong><span>Enlace a tu árbol</span><a class="private-url" href="'+vs(publicLink())+'">'+vs(publicLink())+'</a></div><div class="notice">No compartas esta imagen. Si pierdes el código y tu sesión, no podremos recuperar tu árbol.</div>'+button("Guardar como imagen","savePrivate")+button("Copiar código de acceso","copyCode","secondary")+button("Copiar enlace de mi árbol","copyLink","secondary")+button("Ya lo he guardado","close","quiet"));code=value;
  }
  function recover(){
   const initial=state.tree?publicLink():(new URL(location.href).searchParams.get("t")?location.href:"");
-  openModal("Recupera tu árbol",'<p>Introduce el enlace de tu árbol y tu código privado de 8 caracteres. Si tienes un código largo antiguo, puedes usarlo sin el enlace.</p><form id="recover-form"><label class="field">Enlace de tu árbol<input name="treeLink" type="text" inputmode="url" autocomplete="off" placeholder="Pega el enlace de tu árbol" value="'+vs(initial)+'"></label><label class="field">Código privado<input name="code" maxlength="40" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="6WL6QEKL"></label><button class="primary" type="submit">Entrar en mi árbol</button></form>');
+  openModal("Recupera tu árbol",'<p>Introduce tu código privado para entrar en tu árbol.</p><form id="recover-form"><label class="field">Código privado<input name="code" maxlength="40" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><details id="legacy-recovery" style="margin-top:13px"><summary class="small" style="cursor:pointer">Tengo un código antiguo de 8 caracteres</summary><label class="field">Enlace de tu árbol<input name="treeLink" type="text" inputmode="url" autocomplete="off" placeholder="Pega el enlace de tu árbol" value="'+vs(initial)+'"></label></details><button class="primary" type="submit">Entrar en mi árbol</button></form>');
  }
  function coverImage(url){if(typeof url!=="string")return "";try{const parsed=new URL(url);return parsed.protocol==="https:"?'<img class="game-cover" src="'+vs(parsed.href)+'" alt="" referrerpolicy="no-referrer" loading="lazy">':"";}catch{return "";}}
  function wireCatalog(){
@@ -4267,8 +4277,7 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   ctx.font="400 40px "+fontFamily();ctx.fillText("Código privado de acceso",540,368);
   ctx.fillStyle="#e4eadc";ctx.fillRect(65,412,950,232);ctx.fillStyle="#20382c";fit(ctx,accessCode,850,accessCode.length<=8?112:43,"700","monospace");ctx.fillText(accessCode,540,555);
   ctx.font="400 40px "+fontFamily();ctx.fillText("Enlace de tu árbol",540,740);
-  ctx.font="400 31px "+fontFamily();const base=link.split("?")[0];fit(ctx,base,930,35,"400");ctx.fillText(base,540,810);
-  ctx.font="400 33px monospace";ctx.fillText("?t="+id,540,870);
+  fit(ctx,link,930,35,"400","monospace");ctx.fillText(link,540,835);
   ctx.font="700 40px "+fontFamily();ctx.fillStyle="#9c4a26";ctx.fillText("No compartas esta imagen",540,1030);
   ctx.fillStyle="#20382c";ctx.font="400 34px "+fontFamily();ctx.fillText("Guárdala para recuperar tu árbol.",540,1100);
   download(await canvasBlob(canvas),"codigo-privado-playnotes.png");
@@ -4350,8 +4359,8 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
     const out=await request("create",{name:data.name,theme,balls,topper});
     state={tree:out.tree,owner:out.owner,unlocked:out.unlocked};setUrl(state.tree.id);show("tree");privateCode(out.code);message("¡Tu árbol está listo!");
    }else if(form.id==="recover-form"){
-    const id=treeIdFromInput(data.treeLink),short=String(data.code).replace(/[\s-]/g,"").length===8;
-    if(short&&!id)throw Error("Introduce también el enlace público de tu árbol.");
+    const short=String(data.code).replace(/[\s-]/g,"").length===8,id=short?(treeIdFromInput(data.treeLink)||(!String(data.treeLink||"").trim()?state.tree?.id:null)):null;
+    if(short&&!id){el("#legacy-recovery").open=true;throw Error("Tu código antiguo necesita el enlace completo del árbol. Pégalo debajo del código.");}
     const out=await request("recover",{code:data.code,tree:id});closeModal();state=out;setUrl(state.tree.id);show("tree");message("Has recuperado tu árbol.");
    }else{
     const out=await request("gift",{tree:state.tree.id,kind:data.kind,game:data.game,gameId:data.gameId,message:data.message,from:data.from,shape:data.shape,pattern:data.pattern,color:data.color,ribbon:data.ribbon,platform:data.kind==="key"?data.platform:"",key:data.kind==="key"?data.key:""});
@@ -4363,7 +4372,7 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
   if(event.target.id==="gift-kind"){const visible=event.target.value==="key";el("#key-fields").hidden=!visible;el('#key-fields input[name="key"]').required=visible;}
   if(event.target.closest("#gift-form"))updateGiftPreview();
  }
- el("#help").onclick=()=>openModal("¿Cómo funciona?",'<p>Crea tu árbol sin cuenta, personalízalo y guarda tu imagen privada con el enlace y el código.</p><p>Comparte tu enlace público. Tus amigos podrán recomendarte un videojuego y dejarte una dedicatoria, o regalarte una clave.</p><p>El 25 de diciembre podrás abrir los regalos. Solo tú puedes leerlos.</p><div class="notice">El código privado no debe aparecer en tu imagen de Instagram ni compartirse.</div>');
+ el("#help").onclick=()=>openModal("¿Cómo funciona?",'<p>Crea tu árbol sin cuenta, personalízalo y guarda tu código privado para recuperar el árbol.</p><p>Comparte tu enlace público. Tus amigos podrán recomendarte un videojuego y dejarte una dedicatoria, o regalarte una clave.</p><p>El 25 de diciembre podrás abrir los regalos. Solo tú puedes leerlos.</p><div class="notice">El código privado no debe aparecer en tu imagen de Instagram ni compartirse.</div>');
  root.addEventListener("click",click);root.addEventListener("submit",submit);root.addEventListener("change",change);root.addEventListener("input",change);
  show();getTree(new URL(location.href).searchParams.get("t")).catch(e=>{if(!disposed)message(e.message,true);});
  return ()=>{disposed=true;scene?.dispose();root.removeEventListener("click",click);root.removeEventListener("submit",submit);root.removeEventListener("change",change);root.removeEventListener("input",change);closeModal();};

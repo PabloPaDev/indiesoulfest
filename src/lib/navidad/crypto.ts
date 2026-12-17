@@ -1,12 +1,12 @@
 import { createHash, createHmac, randomBytes, randomInt, createCipheriv, createDecipheriv } from "node:crypto";
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export function newCode() { return Array.from({length:8},()=>alphabet[randomInt(alphabet.length)]).join(""); }
+export function newCode() { return Array.from({length:16},()=>alphabet[randomInt(alphabet.length)]).join(""); }
 export function normalizeCode(code: unknown) {
  if(typeof code!=="string") return null;
  const n=code.toUpperCase().replace(/[-\s]/g,"");
- return (n.length===26 || n.length===8) && [...n].every(c=>alphabet.includes(c)) ? n : null;
+ return (n.length===26 || n.length===16 || n.length===8) && [...n].every(c=>alphabet.includes(c)) ? n : null;
 }
-export function displayCode(code:string) { if(code.length===8)return code; return [code.slice(0,5),code.slice(5,10),code.slice(10,15),code.slice(15,20),code.slice(20)].join("-"); }
+export function displayCode(code:string) { if(code.length===8)return code; if(code.length===16)return code.match(/.{4}/g)!.join("-"); return [code.slice(0,5),code.slice(5,10),code.slice(10,15),code.slice(15,20),code.slice(20)].join("-"); }
 export const sha256=(s:string)=>createHash("sha256").update(s,"utf8").digest("hex");
 export const actorHash=(ip:string,secret:string)=>createHmac("sha256",secret).update("pn-christmas-rate:"+ip).digest("hex");
 export const newTreeId=()=>randomBytes(10).toString("hex");
@@ -23,9 +23,9 @@ export function decryptGift(payload:string,tree:string):unknown{
  return JSON.parse(Buffer.concat([d.update(ct),d.final()]).toString("utf8"));
 }
 
-/** New codes are scoped to a public tree identifier; old 26-character codes still work. */
+/** New 16-character codes are globally recoverable; 8-character scoped and legacy 26-character codes remain valid. */
 export function ownerSession(code:string,tree?:string|null){
- if(code.length===26)return code;
+ if(code.length===26||code.length===16)return code;
  if(code.length===8&&tree&&/^[a-f0-9]{20}$/.test(tree))return tree+"."+code;
  return null;
 }
@@ -37,10 +37,10 @@ export function normalizeOwnerSession(value:unknown){
   return code?.length===8?ownerSession(code,parts[0]):null;
  }
  const code=normalizeCode(value);
- return code?.length===26?code:null;
+ return code&&(code.length===26||code.length===16)?code:null;
 }
 export function ownerSessionHash(value:string){
- if(!value.includes("."))return sha256(value);
+ if(value.length===26&&!value.includes("."))return sha256(value);
  const secret=process.env.CHRISTMAS_RPC_SECRET;
  if(!secret||secret.length<32)throw Error("Missing Christmas configuration");
  return createHmac("sha256",secret).update("pn-christmas-owner:"+value,"utf8").digest("hex");
