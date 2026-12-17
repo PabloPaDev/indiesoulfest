@@ -4271,28 +4271,29 @@ return pe=requestAnimationFrame(we),{setTheme:ue,setGifts:Q,setDecorations,captu
    }catch{}finally{clearTimeout(timeout);}
    await document.fonts?.ready;
    if(!modal.open||!preview.isConnected)return;
+   const kalam=fontFamily();
+   try{await Promise.all([document.fonts?.load("700 108px "+kalam,String(tree.name)),document.fonts?.load("400 48px "+kalam,"Se abren el 25 de diciembre")]);}catch{}
+   if(!modal.open||!preview.isConnected)return;
    const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;const ctx=canvas.getContext("2d");
    if(!ctx)throw Error("No se pudo crear la imagen");
    const img=scene.capture();
    // Sample the renderer's actual matte colour so there is no visible frame or seam.
    const pixel=img.getContext("2d").getImageData(0,0,1,1).data;
    ctx.fillStyle="rgb("+pixel[0]+","+pixel[1]+","+pixel[2]+")";ctx.fillRect(0,0,1080,1920);
-   ctx.drawImage(img,0,80,1080,1040,45,450,990,953.333333);
+   ctx.drawImage(img,0,80,1080,1040,45,430,990,953.333333);
    ctx.textAlign="center";ctx.textBaseline="alphabetic";
-   const ink="#213b30",muted="#536752",serif="Georgia, 'Times New Roman', serif",sans="system-ui, sans-serif";
-   ctx.fillStyle=ink;fit(ctx,"PlayNotes",850,42,"700",sans);ctx.fillText("PlayNotes",540,225);
-   fit(ctx,"El árbol de",920,83,"400",serif);ctx.fillText("El árbol de",540,338);
-   fit(ctx,String(tree.name),930,110,"italic 400",serif);ctx.fillText(String(tree.name),540,434);
+   const ink="#213b30",muted="#536752";
+   ctx.fillStyle=ink;fit(ctx,"PlayNotes",850,42,"700",kalam);ctx.fillText("PlayNotes",540,208);
+   fit(ctx,"El árbol de",920,83,"400",kalam);ctx.fillText("El árbol de",540,318);
+   fit(ctx,String(tree.name),930,108,"700",kalam);ctx.fillText(String(tree.name),540,424);
    const count=Number(tree.count)||0;
    const giftText=count===0?"Todavía no hay regalos.":count===1?"1 regalo bajo el árbol":count+" regalos bajo el árbol";
-   ctx.fillStyle=ink;fit(ctx,giftText,930,55,"400",serif);ctx.fillText(giftText,540,1464);
+   ctx.fillStyle=ink;fit(ctx,giftText,930,57,"700",kalam);ctx.fillText(giftText,540,1450);
    const days=Math.max(0,Math.ceil((Date.parse("2026-12-24T23:00:00Z")-Date.now())/86400000));
    const dateText=state.unlocked||days===0?"¡Ya es Navidad!":"Se abren el 25 de diciembre · "+days+" "+(days===1?"día":"días");
-   ctx.fillStyle=muted;fit(ctx,dateText,930,31,"500",sans);ctx.fillText(dateText,540,1521);
-   ctx.fillStyle=ink;fit(ctx,"Déjame un videojuego",930,39,"700",sans);ctx.fillText("Déjame un videojuego",540,1618);
-   const link=publicLink();
-   ctx.fillStyle=muted;fit(ctx,link,930,30,"500",sans);ctx.fillText(link,540,1666);
-   // The URL is printed in the PNG; the actual clickable sticker is added in Instagram.
+   ctx.fillStyle=muted;fit(ctx,dateText,930,38,"400",kalam);ctx.fillText(dateText,540,1510);
+   ctx.fillStyle=ink;fit(ctx,"Déjame un regalo aquí:",930,42,"700",kalam);ctx.fillText("Déjame un regalo aquí:",540,1580);
+   // Keep the entire lower area empty for a real, clickable Instagram link sticker.
    const blob=await canvasBlob(canvas);if(!modal.open||!preview.isConnected)return;
    shareFile=new File([blob],"mi-arbol-gamer-playnotes.png",{type:"image/png"});
    const photo=document.createElement("img");photo.alt="El árbol de "+tree.name+" · "+count+" "+(count===1?"regalo":"regalos");photo.src=canvas.toDataURL("image/png");photo.draggable=true;photo.style.userSelect="auto";photo.style.webkitTouchCallout="default";photo.style.width="min(100%, 300px)";preview.replaceChildren(photo);
