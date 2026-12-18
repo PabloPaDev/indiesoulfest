@@ -136,9 +136,12 @@
 /* La fecha de creación es secundaria respecto al nombre de la chimenea. */
 .pn-christmas[data-mode="tree"] #subtitle{font-size:12px;line-height:1.35;color:#626957;margin-top:3px;margin-bottom:0}
 
-/* Owner controls: two equally sized buttons with a single support link beneath. */
-.pn-christmas .owner-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.pn-christmas .owner-actions button{margin:0;min-width:0;min-height:54px;padding:10px 8px;line-height:1.2;font-size:clamp(14px,3.8vw,17px)}
-.pn-christmas .owner-support{display:block;width:fit-content;margin:19px auto 6px;color:#8b4b2b;font-size:16px;font-weight:700;text-decoration:none;text-align:center}
+/* Compact owner panel: count/share, support/access code. */
+.pn-christmas .owner-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px 10px;margin-top:8px;padding-top:10px;border-top:1px solid #d6d1c2}
+.pn-christmas .owner-actions button{margin:0;min-width:0;min-height:46px;padding:8px 7px;line-height:1.2;font-size:clamp(14px,3.8vw,16px)}
+.pn-christmas .owner-summary{min-width:0;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.2;padding:3px 2px}
+.pn-christmas .owner-summary strong{font-size:clamp(18px,4.7vw,22px);font-weight:750}
+.pn-christmas .owner-summary p{margin:3px 0 0;color:#626957;font-size:clamp(11px,3vw,12px);line-height:1.25}
+.pn-christmas .owner-support{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:5px 2px;color:#8b4b2b;font-size:clamp(14px,3.8vw,16px);font-weight:700;text-decoration:none;text-align:center;line-height:1.2}
 .pn-christmas .owner-support:hover,.pn-christmas .owner-support:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .pn-christmas[data-mode="tree"][data-visitor="false"] footer .support-block{display:none}
