@@ -135,3 +135,10 @@
 
 /* La fecha de creación es secundaria respecto al nombre de la chimenea. */
 .pn-christmas[data-mode="tree"] #subtitle{font-size:12px;line-height:1.35;color:#626957;margin-top:3px;margin-bottom:0}
+
+/* Owner controls: two equally sized buttons with a single support link beneath. */
+.pn-christmas .owner-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pn-christmas .owner-actions button{margin:0;min-width:0;min-height:54px;padding:10px 8px;line-height:1.2;font-size:clamp(14px,3.8vw,17px)}
+.pn-christmas .owner-support{display:block;width:fit-content;margin:19px auto 6px;color:#8b4b2b;font-size:16px;font-weight:700;text-decoration:none;text-align:center}
+.pn-christmas .owner-support:hover,.pn-christmas .owner-support:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.pn-christmas[data-mode="tree"][data-visitor="false"] footer .support-block{display:none}
