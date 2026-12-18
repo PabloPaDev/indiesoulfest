@@ -153,7 +153,7 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   if(next==="home"){
    scene?.setOwner("");scene?.setTheme("classic");scene?.setDecorations("normal","star");scene?.setGifts([{color:"#af4245",pattern:"stars",ribbon:sockRibbon("P")},{color:"#436b63",pattern:"pixels",ribbon:sockRibbon("S","present")},{color:"#3d5d83",pattern:"snow",ribbon:sockRibbon("M","letter")}]);
    el("#heading").textContent="Tu chimenea gamer";el("#subtitle").textContent="Esta Navidad, tus amigos pueden dejarte recomendaciones, claves de videojuegos o cartas con palabras bonitas.";
-   view.innerHTML=button("Crear mi chimenea","create")+button("Ya tengo una chimenea","recover","secondary")+'<p class="small center" style="margin-top:12px">Gratis, sin crear cuenta.</p>';return;
+   view.innerHTML=button("Crear mi chimenea","create")+button("Recuperar mi chimenea","recover","secondary")+'<p class="small center" style="margin-top:12px">Gratis, sin crear cuenta.</p>';return;
   }
   if(next==="create"){
    scene?.setOwner("");scene?.setGifts(0);scene?.setTheme(theme);scene?.setDecorations(balls,topper);
@@ -191,12 +191,14 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
    const ok=document.execCommand("copy");temp.remove();if(!ok)throw Error("No se pudo copiar. Selecciona el texto y cópialo.");
   }
  }
+ function compactCode(value){return String(value??"").toUpperCase().replace(/[\s\p{Pd}\u2212\u200B\u00AD]/gu,"");}
  function privateCode(value){
-  openModal("Guarda tu código de acceso",'<p>Guarda tu código privado para recuperar la chimenea.'+(String(value).replace(/[\s-]/g,"").length===8?" Tu código antiguo necesita también el enlace.":"") +'</p><div class="private-card"><span>Código de acceso</span><strong class="private-code">'+vs(value)+'</strong><span>Enlace a tu chimenea</span><a class="private-url" href="'+vs(publicLink())+'">'+vs(publicLink())+'</a></div><div class="notice">No compartas esta imagen. Si pierdes el código y tu sesión, no podremos recuperar tu chimenea.</div>'+button("Guardar como imagen","savePrivate")+button("Copiar código de acceso","copyCode","secondary")+button("Copiar enlace de mi chimenea","copyLink","secondary")+button("Ya lo he guardado","close","quiet"));code=value;
+  value=compactCode(value);
+  openModal("Guarda tu código de acceso",'<p>Guarda tu código privado para recuperar la chimenea desde cualquier dispositivo.'+(value.length===8?" Tu código antiguo necesita también el enlace.":"") +'</p><div class="private-card"><span>Código de acceso</span><strong class="private-code">'+vs(value)+'</strong><span>Enlace a tu chimenea</span><a class="private-url" href="'+vs(publicLink())+'">'+vs(publicLink())+'</a></div><div class="notice">No compartas esta imagen. Si pierdes el código y tu sesión, no podremos recuperar tu chimenea.</div>'+button("Guardar como imagen","savePrivate")+button("Copiar código de acceso","copyCode","secondary")+button("Copiar enlace de mi chimenea","copyLink","secondary")+button("Ya lo he guardado","close","quiet"));code=value;
  }
  function recover(){
   const initial=state.tree?publicLink():(new URL(location.href).searchParams.get("t")?location.href:"");
-  openModal("Recupera tu chimenea",'<p>Introduce tu código privado para entrar en tu chimenea.</p><form id="recover-form"><label class="field">Código privado<input name="code" maxlength="40" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label><details id="legacy-recovery" style="margin-top:13px"><summary class="small" style="cursor:pointer">Tengo un código antiguo de 8 caracteres</summary><label class="field">Enlace de tu chimenea<input name="treeLink" type="text" inputmode="url" autocomplete="off" placeholder="Pega el enlace de tu chimenea" value="'+vs(initial)+'"></label></details><button class="primary" type="submit">Entrar en mi chimenea</button></form>');
+  openModal("Recupera tu chimenea",'<p>Introduce el código privado de tu foto para entrar en la chimenea. No necesitas crear otra.</p><form id="recover-form"><label class="field">Código privado<input name="code" maxlength="40" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Tu código de 12 caracteres" aria-describedby="code-hint"></label><p class="small" id="code-hint">Puedes escribirlo o pegarlo con o sin guiones y espacios. Solo los códigos antiguos de 8 caracteres necesitan también el enlace.</p><details id="legacy-recovery" style="margin-top:13px"><summary class="small" style="cursor:pointer">Tengo un código antiguo de 8 caracteres</summary><label class="field">Enlace de tu chimenea<input name="treeLink" type="text" inputmode="url" autocomplete="off" placeholder="Pega el enlace de tu chimenea" value="'+vs(initial)+'"></label></details><button class="primary" type="submit">Entrar en mi chimenea</button></form>');
  }
  function coverImage(url){if(typeof url!=="string")return "";try{const parsed=new URL(url);return parsed.protocol==="https:"?'<img class="game-cover" src="'+vs(parsed.href)+'" alt="" referrerpolicy="no-referrer" loading="lazy">':"";}catch{return "";}}
  function wireCatalog(){
@@ -270,6 +272,7 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   fit(ctx,link,930,35,"400","monospace");ctx.fillText(link,540,835);
   ctx.font="700 40px "+fontFamily();ctx.fillStyle="#9c4a26";ctx.fillText("No compartas esta imagen",540,1030);
   ctx.fillStyle="#20382c";ctx.font="400 34px "+fontFamily();ctx.fillText("Guárdala para recuperar tu chimenea.",540,1100);
+  ctx.font="400 30px "+fontFamily();ctx.fillText(accessCode.length===8?"Introduce el código y el enlace.":"Introduce el código en Recuperar mi chimenea.",540,1160);
   const blob=await canvasBlob(canvas);
   if(!modal.open||!card.isConnected||state.tree?.id!==id||code!==accessCode)return;
   const file=new File([blob],"codigo-privado-playnotes.png",{type:"image/png"});
@@ -359,9 +362,10 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
     const out=await request("create",{name:data.name,theme,balls,topper});
     state={tree:out.tree,owner:out.owner,unlocked:out.unlocked};setUrl(state.tree.id);show("tree");privateCode(out.code);message("¡Tu chimenea está lista!");
    }else if(form.id==="recover-form"){
-    const short=String(data.code).replace(/[\s-]/g,"").length===8,id=short?(treeIdFromInput(data.treeLink)||(!String(data.treeLink||"").trim()?state.tree?.id:null)):null;
+    const entered=compactCode(data.code),short=entered.length===8,id=short?(treeIdFromInput(data.treeLink)||(!String(data.treeLink||"").trim()?state.tree?.id:null)):null;
+    if(![8,12,16,26].includes(entered.length)||!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]+$/.test(entered)){throw Error("Revisa tu código privado. Copia todos los caracteres de la foto, sin el enlace.");}
     if(short&&!id){el("#legacy-recovery").open=true;throw Error("Tu código antiguo necesita el enlace completo de la chimenea. Pégalo debajo del código.");}
-    const out=await request("recover",{code:data.code,tree:id});closeModal();state=out;setUrl(state.tree.id);show("tree");message("Has recuperado tu chimenea.");
+    const out=await request("recover",{code:entered,tree:id});closeModal();state=out;setUrl(state.tree.id);show("tree");message("Has recuperado tu chimenea.");
    }else{
     const out=await request("gift",{tree:state.tree.id,kind:data.kind,category:data.category,wrap:data.wrap,game:data.game,gameId:data.gameId,message:data.message,from:data.from,shape:data.wrap==="present"?"cube":"game",pattern:data.pattern,color:data.color,ribbon:sockRibbon(data.from,data.wrap),platform:data.kind==="key"?data.platform:"",key:data.kind==="key"?data.key:""});
     closeModal();state.tree=out.tree;show("tree");thanks();status.hidden=true;
