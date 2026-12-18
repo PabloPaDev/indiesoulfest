@@ -165,10 +165,10 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
  }
  const themeChoices=()=>'<div class="label">Estilo de la chimenea</div><div class="themes">'+[["classic","Clásica","#b56e51"],["winter","Nevada","#94aaa0"],["magic","Mágica","#a18ba0"]].map(([value,label,color])=>'<button type="button" class="'+(theme===value?"selected":"")+'" data-theme="'+value+'" aria-pressed="'+(theme===value)+'"><span class="swatch" style="background:'+color+'"></span>'+label+'</button>').join("")+'</div>';
  function choiceRow(label,key,options,current){return '<div class="label">'+label+'</div><div class="themes">'+options.map(([value,name])=>'<button type="button" class="'+(current===value?"selected":"")+'" data-deco="'+key+'" data-value="'+value+'" aria-pressed="'+(current===value)+'">'+name+'</button>').join("")+'</div>';}
- function countdown(){
+ function countdown(compact=false){
   if(state.unlocked)return "¡Ya es Navidad!";
   const days=Math.max(1,Math.ceil((Date.parse("2026-12-24T23:00:00Z")-Date.now())/86400000));
-  return "Se abren el 25 de diciembre · "+days+" "+(days===1?"día":"días");
+  return (compact?"Se abren el 25 dic. · ":"Se abren el 25 de diciembre · ")+days+" "+(days===1?"día":"días");
  }
  function show(next=mode){
   mode=next;root.dataset.mode=next;
@@ -192,7 +192,7 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   let created="";if(tree.createdAt){const d=new Date(tree.createdAt);if(!isNaN(d.getTime()))created="Creada el "+d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});}
   el("#subtitle").textContent=created||(state.owner?"Tu rincón navideño de videojuegos":"");
   const info='<div class="tree-summary"><strong>'+giftCount(count)+'</strong><p>'+countdown()+'</p>'+(count>36?'<p class="small">Se muestran las primeras 36 sorpresas.</p>':"")+'</div>';
-  if(state.owner)view.innerHTML=info+(state.unlocked?button("Abrir mis sorpresas","open"):"")+'<div class="owner-actions">'+button("Compartir mi chimenea","share")+button("Mi código de acceso","code","secondary")+'</div><a class="owner-support" href="'+donation+'" target="_blank" rel="noopener noreferrer">☕ Apoyar el proyecto</a>'+button("Salir de mi chimenea","logout","quiet");
+  if(state.owner)view.innerHTML='<div class="owner-actions"><div class="owner-summary"><strong>'+count+(count===1?" sorpresa":" sorpresas")+'</strong><p>'+countdown(true)+'</p></div>'+button("Compartir mi chimenea","share")+'<a class="owner-support" href="'+donation+'" target="_blank" rel="noopener noreferrer">☕ Apoyar el proyecto</a>'+button("Mi código de acceso","code","secondary")+'</div>'+(count>36?'<p class="small center">Se muestran las primeras 36 sorpresas.</p>':"")+(state.unlocked?button("Abrir mis sorpresas","open"):"")+button("Salir de mi chimenea","logout","quiet");
   else view.innerHTML=info+'<div class="visitor-actions">'+button('Deja una sorpresa<span style="display:block;font-size:13px;font-weight:400;line-height:1.35;margin-top:3px">Un juego, una recomendación o unas palabras bonitas.</span>',"gift")+button("Crear mi chimenea","create","secondary")+'</div>'+button("Recuperar mi chimenea","recover","quiet");
  }
  async function request(action,data={}){
