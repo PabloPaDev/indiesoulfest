@@ -343,7 +343,9 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
    const days=Math.max(0,Math.ceil((Date.parse("2026-12-24T23:00:00Z")-Date.now())/86400000));
    const dateText=state.unlocked||days===0?"¡Ya es Navidad!":"Se abren el 25 de diciembre · "+days+" "+(days===1?"día":"días");
    ctx.fillStyle=muted;fit(ctx,dateText,930,38,"400",kalam);ctx.fillText(dateText,540,1465);
-   ctx.fillStyle=ink;fit(ctx,"Déjame una sorpresa aquí:",930,42,"700",kalam);ctx.fillText("Déjame una sorpresa aquí:",540,1535);
+   ctx.fillStyle=ink;
+   for(const [line,y] of [["Recomiéndame juegos, pelis, series o libros,",1525],["o escríbeme unas palabras bonitas.",1572]]){fit(ctx,line,930,40,"400",kalam);ctx.fillText(line,540,y);}
+   fit(ctx,"Déjame una sorpresa aquí:",930,45,"700",kalam);ctx.fillText("Déjame una sorpresa aquí:",540,1640);
    // Keep the entire lower area empty for a real, clickable Instagram link sticker.
    const blob=await canvasBlob(canvas);if(!modal.open||!preview.isConnected)return;
    shareFile=new File([blob],"mi-chimenea-gamer-playnotes.png",{type:"image/png"});
