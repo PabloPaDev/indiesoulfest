@@ -8,5 +8,5 @@ export default function ChristmasClient() {
  const cleanup = useRef<(() => void) | null>(null);
  function ready() { if (root.current && window.PNChristmasMount && !cleanup.current) cleanup.current = window.PNChristmasMount(root.current); }
  useEffect(() => { ready(); return () => { cleanup.current?.(); cleanup.current = null; }; }, []);
- return <><div ref={root} className="pn-christmas" dangerouslySetInnerHTML={{ __html: christmasMarkup }} /><Script src="/navidad-assets/app.js?v=16" strategy="afterInteractive" onReady={ready} /></>;
+ return <><div ref={root} className="pn-christmas" dangerouslySetInnerHTML={{ __html: christmasMarkup }} /><Script src="/navidad-assets/app.js?v=17" strategy="afterInteractive" onReady={ready} /></>;
 }
