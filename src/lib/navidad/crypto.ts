@@ -3,7 +3,7 @@ const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export function newCode() { return Array.from({length:12},()=>alphabet[randomInt(alphabet.length)]).join(""); }
 export function normalizeCode(code: unknown) {
  if(typeof code!=="string") return null;
- const n=code.toUpperCase().replace(/[-\s]/g,"");
+ const n=code.toUpperCase().replace(/[\s\p{Pd}\u2212\u200B\u00AD]/gu,"");
  return (n.length===26 || n.length===16 || n.length===12 || n.length===8) && [...n].every(c=>alphabet.includes(c)) ? n : null;
 }
 export function displayCode(code:string) { if(code.length===8)return code; if(code.length===16||code.length===12)return code.match(/.{4}/g)!.join("-"); return [code.slice(0,5),code.slice(5,10),code.slice(10,15),code.slice(15,20),code.slice(20)].join("-"); }
