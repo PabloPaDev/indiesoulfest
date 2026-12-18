@@ -7,4 +7,4 @@ export const metadata: Metadata = {
  openGraph: { title: "Tu chimenea gamer · PlayNotes", description: "Deja un calcetín, un regalo o una carta con palabras bonitas.", url: "/navidad", type: "website" },
  twitter: { card: "summary", title: "Tu chimenea gamer · PlayNotes", description: "Llena tu chimenea de recomendaciones y mensajes de Navidad." },
 };
-export default function NavidadPage() { return <><link rel="stylesheet" href="/navidad-assets/app.css?v=5" precedence="navidad" /><ChristmasClient /></>; }
+export default function NavidadPage() { return <><link rel="stylesheet" href="/navidad-assets/app.css?v=6" precedence="navidad" /><ChristmasClient /></>; }
