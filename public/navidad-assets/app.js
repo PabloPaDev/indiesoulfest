@@ -110,11 +110,13 @@ function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t,owner=''){
  for(let i=0;i<61;i++){const u=i/60,x=70+760*u,y=174+146*u*(1-u);ctx.strokeStyle=i%2?'#456c4b':'#365740';ctx.lineWidth=4;for(let j=-1;j<=1;j+=2){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+j*12,y-11-(i%3)*3);ctx.stroke();}}
  lightString(ctx,70,181,760,({few:13,normal:23,many:33})[balls]||23,t,38);
  ctx.fillStyle='#b64a43';ctx.beginPath();ctx.moveTo(450,211);ctx.bezierCurveTo(413,182,397,198,413,226);ctx.lineTo(450,223);ctx.bezierCurveTo(490,198,502,182,487,226);ctx.lineTo(450,223);ctx.fill();rounded(ctx,444,208,12,15,3,'#d7a563');
- ctx.save();ctx.shadowColor='#392c2555';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#f5d795';ctx.font=initialOf(owner)?'58px serif':'50px serif';ctx.textAlign='center';ctx.fillText(initialOf(owner)|| (topper==='diamond'?'◆':topper==='snowflake'?'❄':'★'),450,(tubeRows?118:101)+tubeRows*100-extra);ctx.restore();
+ ctx.save();ctx.shadowColor='#392c2555';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#f5d795';ctx.font=initialOf(owner)?'82px serif':'50px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(initialOf(owner)|| (topper==='diamond'?'◆':topper==='snowflake'?'❄':'★'),450,(letterRows?123:111)+tubeRows*100-extra);ctx.restore();
  // The first ten stockings hang from the mantel; overflow uses real rails on the chimney breast.
- function sockRow(list,y,span,maxScale){const pitch=Math.min(110,span/list.length),size=Math.min(maxScale,pitch/88);list.forEach((spec,i)=>drawSock(ctx,450+(i-(list.length-1)/2)*pitch,y,size,spec));}
- if(socks.length)sockRow(socks.slice(0,10),246,710,.91);
- for(let row=0;row<tubeRows;row++){const list=socks.slice(10+row*10,20+row*10),y=61+row*100-extra;if(row)rounded(ctx,166,y-14,568,11,5,'#8e684d');sockRow(list,y,550,.68);}
+ function sockRow(list,y,span,maxScale,garland){const pitch=Math.min(110,span/list.length),size=Math.min(maxScale,pitch/88);list.forEach((spec,i)=>{const x=450+(i-(list.length-1)/2)*pitch;const hangY=garland?garland(x,size):y;drawSock(ctx,x,hangY,size,spec);});}
+ // Position each loop on the arc of its garland, rather than a straight horizontal baseline.
+ const garlandHook=(x,size,start,width,base,curve)=>{const u=Math.max(0,Math.min(1,(x-20*size-start)/width));return base+curve*u*(1-u)+23*size+4;};
+ if(socks.length)sockRow(socks.slice(0,10),246,710,.91,(x,size)=>garlandHook(x,size,70,760,174,146));
+ for(let row=0;row<tubeRows;row++){const list=socks.slice(10+row*10,20+row*10),y=61+row*100-extra;if(row)rounded(ctx,166,y-14,568,11,5,'#8e684d');sockRow(list,y,550,.68,row?null:(x,size)=>garlandHook(x,size,145,610,16,58)-extra);}
  // Sealed letters rest on the mantel (extra rows on ledges just above it).
  for(let row=0;row<letterRows;row++){const list=letters.slice(row*10,row*10+10),y=row?173-row*65:183;const pitch=Math.min(92,740/list.length);if(row)rounded(ctx,70,y,760,8,4,'#a0714d');list.forEach((spec,i)=>drawLetter(ctx,450+(i-(list.length-1)/2)*pitch,y,Math.min(.86,pitch/83),spec));}
  // Wrapped presents are on the floor, never hung on the fireplace.
