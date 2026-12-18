@@ -145,3 +145,7 @@
 .pn-christmas .owner-support{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:5px 2px;color:#8b4b2b;font-size:clamp(14px,3.8vw,16px);font-weight:700;text-decoration:none;text-align:center;line-height:1.2}
 .pn-christmas .owner-support:hover,.pn-christmas .owner-support:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .pn-christmas[data-mode="tree"][data-visitor="false"] footer .support-block{display:none}
+
+/* Owner panel: reclaim the unused gap below the scene without scaling the fireplace. */
+.pn-christmas[data-mode="tree"][data-visitor="false"] #view{margin-top:8px}
+.pn-christmas .owner-actions{margin-top:4px;padding-top:8px}
