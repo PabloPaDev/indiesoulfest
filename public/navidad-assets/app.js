@@ -69,7 +69,7 @@ function fireplaceLayout(gifts){
  const socks=gifts.filter(g=>g.wrap==='sock'),presents=gifts.filter(g=>g.wrap==='present'),letters=gifts.filter(g=>g.wrap==='letter');
  const tubeRows=Math.ceil(Math.max(0,socks.length-10)/10),letterRows=Math.ceil(letters.length/10),floorRows=Math.ceil(presents.length/10);
  const extra=Math.max(0,tubeRows*100+letterRows*65);
- return {socks,presents,letters,tubeRows,letterRows,floorRows,extra,height:910+extra+Math.max(0,floorRows-1)*77};
+ return {socks,presents,letters,tubeRows,letterRows,floorRows,extra,height:884+extra+Math.max(0,floorRows-1)*77};
 }
 function giftCount(n){return n===0?'Todavía no hay sorpresas.':n===1?'1 sorpresa en la chimenea':n+' sorpresas en la chimenea';}
 function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t,owner=''){
@@ -110,7 +110,7 @@ function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t,owner=''){
  for(let i=0;i<61;i++){const u=i/60,x=70+760*u,y=174+146*u*(1-u);ctx.strokeStyle=i%2?'#456c4b':'#365740';ctx.lineWidth=4;for(let j=-1;j<=1;j+=2){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+j*12,y-11-(i%3)*3);ctx.stroke();}}
  lightString(ctx,70,181,760,({few:13,normal:23,many:33})[balls]||23,t,38);
  ctx.fillStyle='#b64a43';ctx.beginPath();ctx.moveTo(450,211);ctx.bezierCurveTo(413,182,397,198,413,226);ctx.lineTo(450,223);ctx.bezierCurveTo(490,198,502,182,487,226);ctx.lineTo(450,223);ctx.fill();rounded(ctx,444,208,12,15,3,'#d7a563');
- ctx.save();ctx.shadowColor='#392c2555';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#f5d795';ctx.font='50px serif';ctx.textAlign='center';ctx.fillText(initialOf(owner)|| (topper==='diamond'?'◆':topper==='snowflake'?'❄':'★'),450,111+tubeRows*100-extra);ctx.restore();
+ ctx.save();ctx.shadowColor='#392c2555';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#f5d795';ctx.font=initialOf(owner)?'58px serif':'50px serif';ctx.textAlign='center';ctx.fillText(initialOf(owner)|| (topper==='diamond'?'◆':topper==='snowflake'?'❄':'★'),450,(tubeRows?118:101)+tubeRows*100-extra);ctx.restore();
  // The first ten stockings hang from the mantel; overflow uses real rails on the chimney breast.
  function sockRow(list,y,span,maxScale){const pitch=Math.min(110,span/list.length),size=Math.min(maxScale,pitch/88);list.forEach((spec,i)=>drawSock(ctx,450+(i-(list.length-1)/2)*pitch,y,size,spec));}
  if(socks.length)sockRow(socks.slice(0,10),246,710,.91);
