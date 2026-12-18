@@ -116,7 +116,7 @@ function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t,owner=''){
  if(socks.length)sockRow(socks.slice(0,10),246,710,.91);
  for(let row=0;row<tubeRows;row++){const list=socks.slice(10+row*10,20+row*10),y=61+row*100-extra;if(row)rounded(ctx,166,y-14,568,11,5,'#8e684d');sockRow(list,y,550,.68);}
  // Sealed letters rest on the mantel (extra rows on ledges just above it).
- for(let row=0;row<letterRows;row++){const list=letters.slice(row*10,row*10+10),y=173-row*65;const pitch=Math.min(92,740/list.length);if(row)rounded(ctx,70,y,760,8,4,'#a0714d');list.forEach((spec,i)=>drawLetter(ctx,450+(i-(list.length-1)/2)*pitch,y,Math.min(.86,pitch/83),spec));}
+ for(let row=0;row<letterRows;row++){const list=letters.slice(row*10,row*10+10),y=row?173-row*65:183;const pitch=Math.min(92,740/list.length);if(row)rounded(ctx,70,y,760,8,4,'#a0714d');list.forEach((spec,i)=>drawLetter(ctx,450+(i-(list.length-1)/2)*pitch,y,Math.min(.86,pitch/83),spec));}
  // Wrapped presents are on the floor, never hung on the fireplace.
  for(let row=0;row<floorRows;row++){const list=presents.slice(row*10,row*10+10),y=857+row*77,pitch=Math.min(140,760/list.length);list.forEach((spec,i)=>drawPresent(ctx,450+(i-(list.length-1)/2)*pitch,y,Math.min(1.16,pitch/108),spec));}
  ctx.restore();
