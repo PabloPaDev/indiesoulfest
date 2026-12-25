@@ -72,7 +72,7 @@ function fireplaceLayout(gifts){
  return {socks,presents,letters,tubeRows,letterRows,floorRows,extra,height:884+extra+Math.max(0,floorRows-1)*77};
 }
 function giftCount(n){return n===0?'Todavía no hay sorpresas.':n===1?'1 sorpresa en la chimenea':n+' sorpresas en la chimenea';}
-function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t,owner=''){
+function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t,owner='',hit=null){
  ctx.clearRect(0,0,w,h);ctx.save();const layout=fireplaceLayout(gifts),{socks,presents,letters,tubeRows,letterRows,floorRows,extra}=layout;const logicalH=layout.height;const scale=Math.min(w/900,h/logicalH);ctx.translate((w-900*scale)/2,(h-logicalH*scale)/2);ctx.scale(scale,scale);
  const palette={classic:['#7e5140','#b56e51','#d18b68','#694533','#4c352a'],winter:['#687d78','#94aaa0','#c8d4c6','#526760','#35483f'],magic:['#6d576e','#a18ba0','#c6b0bd','#514050','#392e42']}[theme]||['#7e5140','#b56e51','#d18b68','#694533','#4c352a'];
  // A softly lit wall, without a card or platform, and a long solid mantel.
@@ -112,29 +112,31 @@ function paintFireplace(ctx,w,h,theme,balls,topper,gifts,t,owner=''){
  ctx.fillStyle='#b64a43';ctx.beginPath();ctx.moveTo(450,211);ctx.bezierCurveTo(413,182,397,198,413,226);ctx.lineTo(450,223);ctx.bezierCurveTo(490,198,502,182,487,226);ctx.lineTo(450,223);ctx.fill();rounded(ctx,444,208,12,15,3,'#d7a563');
  ctx.save();ctx.shadowColor='#392c2555';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle='#f5d795';ctx.font=initialOf(owner)?'82px serif':'50px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(initialOf(owner)|| (topper==='diamond'?'◆':topper==='snowflake'?'❄':'★'),450,(letterRows?123:111)+tubeRows*100-extra);ctx.restore();
  // The first ten stockings hang from the mantel; overflow uses real rails on the chimney breast.
- function sockRow(list,y,span,maxScale,garland){const pitch=Math.min(110,span/list.length),size=Math.min(maxScale,pitch/88);list.forEach((spec,i)=>{const x=450+(i-(list.length-1)/2)*pitch;const hangY=garland?garland(x,size):y;drawSock(ctx,x,hangY,size,spec);});}
+ function sockRow(list,y,span,maxScale,garland){const pitch=Math.min(110,span/list.length),size=Math.min(maxScale,pitch/88);list.forEach((spec,i)=>{const x=450+(i-(list.length-1)/2)*pitch;const hangY=garland?garland(x,size):y;drawSock(ctx,x,hangY,size,spec);hit?.(spec,x-34*size,hangY-25*size,100*size,159*size);});}
  // Position each loop on the arc of its garland, rather than a straight horizontal baseline.
  const garlandHook=(x,size,start,width,base,curve)=>{const u=Math.max(0,Math.min(1,(x-20*size-start)/width));return base+curve*u*(1-u)+23*size+4;};
  if(socks.length)sockRow(socks.slice(0,10),246,710,.91,(x,size)=>garlandHook(x,size,70,760,174,146));
  for(let row=0;row<tubeRows;row++){const list=socks.slice(10+row*10,20+row*10),y=61+row*100-extra;if(row)rounded(ctx,166,y-14,568,11,5,'#8e684d');sockRow(list,y,550,.68,row?null:(x,size)=>garlandHook(x,size,145,610,16,58)-extra);}
  // Sealed letters rest on the mantel (extra rows on ledges just above it).
- for(let row=0;row<letterRows;row++){const list=letters.slice(row*10,row*10+10),y=row?173-row*65:183;const pitch=Math.min(92,740/list.length);if(row)rounded(ctx,70,y,760,8,4,'#a0714d');list.forEach((spec,i)=>drawLetter(ctx,450+(i-(list.length-1)/2)*pitch,y,Math.min(.86,pitch/83),spec));}
+ for(let row=0;row<letterRows;row++){const list=letters.slice(row*10,row*10+10),y=row?173-row*65:183;const pitch=Math.min(92,740/list.length);if(row)rounded(ctx,70,y,760,8,4,'#a0714d');list.forEach((spec,i)=>{const x=450+(i-(list.length-1)/2)*pitch,size=Math.min(.86,pitch/83);drawLetter(ctx,x,y,size,spec);hit?.(spec,x-44*size,y-54*size,88*size,54*size);});}
  // Wrapped presents are on the floor, never hung on the fireplace.
- for(let row=0;row<floorRows;row++){const list=presents.slice(row*10,row*10+10),y=857+row*77,pitch=Math.min(140,760/list.length);list.forEach((spec,i)=>drawPresent(ctx,450+(i-(list.length-1)/2)*pitch,y,Math.min(1.16,pitch/108),spec));}
+ for(let row=0;row<floorRows;row++){const list=presents.slice(row*10,row*10+10),y=857+row*77,pitch=Math.min(140,760/list.length);list.forEach((spec,i)=>{const x=450+(i-(list.length-1)/2)*pitch,size=Math.min(1.16,pitch/108);drawPresent(ctx,x,y,size,spec);hit?.(spec,x-51*size,y-98*size,110*size,98*size);});}
  ctx.restore();
 }
-function Eu(root){const stage=root.querySelector('#stage'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas no disponible');canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Chimenea navideña con calcetines, regalos y cartas');stage.prepend(canvas);root.querySelector('#loading').hidden=true;stage.dataset.ready='true';let theme='classic',balls='normal',topper='star',owner='',gifts=[],frame=0,last=0,stopped=false;
- function resize(){stage.style.aspectRatio='900 / '+fireplaceLayout(gifts).height;const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));render(performance.now());}
+function Eu(root){const stage=root.querySelector('#stage'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas no disponible');canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Chimenea navideña con calcetines, regalos y cartas');stage.prepend(canvas);root.querySelector('#loading').hidden=true;stage.dataset.ready='true';let theme='classic',balls='normal',topper='star',owner='',gifts=[],frame=0,last=0,stopped=false,interactive=false;const targets=document.createElement('div');targets.className='gift-targets';targets.style.cssText='position:absolute;inset:0;pointer-events:none';stage.append(targets);
+ function resize(){stage.style.aspectRatio='900 / '+fireplaceLayout(gifts).height;const r=stage.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));render(performance.now());positionTargets();}
  function render(now){paintFireplace(ctx,canvas.width,canvas.height,theme,balls,topper,gifts,now/1000,owner);}
+ function positionTargets(){targets.replaceChildren();if(!interactive)return;const w=canvas.width,h=canvas.height,layout=fireplaceLayout(gifts),scale=Math.min(w/900,h/layout.height),offsetX=(w-900*scale)/2,offsetY=(h-layout.height*scale)/2;paintFireplace(ctx,w,h,theme,balls,topper,gifts,performance.now()/1000,owner,(spec,x,y,bw,bh)=>{const b=document.createElement('button');b.type='button';b.dataset.act='pick:'+spec.index;b.className='gift-target';b.setAttribute('aria-label','Abrir '+({sock:'calcetín',present:'regalo',letter:'carta'}[spec.wrap])+(spec.initial?' de '+spec.initial:'')+' '+(spec.index+1));b.style.cssText='position:absolute;pointer-events:auto;background:transparent;border:0;border-radius:8px;padding:0;left:'+((offsetX+x*scale)/w*100)+'%;top:'+((offsetY+(y+layout.extra)*scale)/h*100)+'%;width:'+(bw*scale/w*100)+'%;height:'+(bh*scale/h*100)+'%';targets.append(b);});}
+
  const observer=new ResizeObserver(resize);observer.observe(stage);resize();function tick(now){if(stopped)return;if(!document.hidden&&!(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)&&now-last>66){last=now;render(now);}frame=requestAnimationFrame(tick);}frame=requestAnimationFrame(tick);
- return {setTheme(v){theme=v;render(performance.now());},setDecorations(a,b){balls=a;topper=b;render(performance.now());},setGifts(v){gifts=(Array.isArray(v)?v.slice(0,36):Array.from({length:Math.min(36,Math.max(0,Number(v)||0))},()=>null)).map(sockSpec);resize();},setOwner(v){owner=v;render(performance.now());},setVisitorMode(){},capture(){const c=document.createElement('canvas');c.width=1080;c.height=1120;paintFireplace(c.getContext('2d'),1080,1120,theme,balls,topper,gifts,2,owner);return c;},dispose(){stopped=true;cancelAnimationFrame(frame);observer.disconnect();canvas.remove();}};
+ return {setTheme(v){theme=v;render(performance.now());},setDecorations(a,b){balls=a;topper=b;render(performance.now());},setGifts(v){gifts=(Array.isArray(v)?v.slice(0,36):Array.from({length:Math.min(36,Math.max(0,Number(v)||0))},()=>null)).map((p,i)=>({...sockSpec(p,i),index:i}));resize();},setInteractive(v){interactive=!!v;positionTargets();},setOwner(v){owner=v;render(performance.now());},setVisitorMode(){},capture(){const c=document.createElement('canvas');c.width=1080;c.height=1120;paintFireplace(c.getContext('2d'),1080,1120,theme,balls,topper,gifts,2,owner);return c;},dispose(){stopped=true;cancelAnimationFrame(frame);observer.disconnect();targets.remove();canvas.remove();}};
 }
 
 var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]);function W_(root){
  const el=(selector)=>root.querySelector(selector);
  const view=el("#view"),modal=el("#modal"),status=el("#status"),heading=el("#tree-heading"),stage=el("#stage");
  const origin="/api/navidad",donation="https://www.buymeacoffee.com/playnotes";
- let scene,state={tree:null,owner:false,unlocked:false},mode="home",theme="classic",balls="normal",topper="star",code="",busy=false,disposed=false,shareFile=null,privateFile=null,shareObjectUrl="",cancelCatalog=()=>{};
+ let giftCache=null,opened=new Set();let scene,state={tree:null,owner:false,unlocked:false},mode="home",theme="classic",balls="normal",topper="star",code="",busy=false,disposed=false,shareFile=null,privateFile=null,shareObjectUrl="",cancelCatalog=()=>{};
  try{scene=Eu(root);}catch(error){el("#loading").textContent="La chimenea no está disponible en este dispositivo. Aún puedes dejar sorpresas.";}
  const button=(label,action,style="primary")=>'<button type="button" class="'+style+'" data-act="'+action+'">'+label+'</button>';
  function message(text,isError=false){
@@ -173,7 +175,7 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   return (compact?"Se abren el 25 dic. · ":"Se abren el 25 de diciembre · ")+days+" "+(days===1?"día":"días");
  }
  function show(next=mode){
-  mode=next;root.dataset.mode=next;
+  mode=next;root.dataset.mode=next;scene?.setInteractive(false);
   const visitor=next==="tree"&&!state.owner&&!!state.tree;root.dataset.visitor=String(visitor);scene?.setVisitorMode(visitor);
   stage.before(heading);
   if(next==="home"){
@@ -192,9 +194,9 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   scene?.setGifts(Array.isArray(tree.packages)?tree.packages.concat(Array.from({length:Math.max(0,Math.min(36,count)-tree.packages.length)},()=>null)):count);
   el("#heading").textContent="La chimenea de "+tree.name;
   let created="";if(tree.createdAt){const d=new Date(tree.createdAt);if(!isNaN(d.getTime()))created="Creada el "+d.toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});}
-  el("#subtitle").textContent=created||(state.owner?"Tu rincón navideño de videojuegos":"");
+  el("#subtitle").textContent=created||(state.owner?"Tu rincón navideño de videojuegos":"");scene?.setInteractive(state.owner&&state.unlocked&&count>0);
   const info='<div class="tree-summary"><strong>'+giftCount(count)+'</strong><p>'+countdown()+'</p>'+(count>36?'<p class="small">Se muestran las primeras 36 sorpresas.</p>':"")+'</div>';
-  if(state.owner)view.innerHTML='<div class="owner-actions"><div class="owner-summary"><strong>'+count+(count===1?" sorpresa":" sorpresas")+'</strong><p>'+countdown(true)+'</p></div>'+button("Compartir mi chimenea","share")+'<a class="owner-support" href="'+donation+'" target="_blank" rel="noopener noreferrer">☕ Apoyar el proyecto</a>'+button("Mi código de acceso","code","secondary")+'</div>'+(count>36?'<p class="small center">Se muestran las primeras 36 sorpresas.</p>':"")+(state.unlocked?button("Abrir mis sorpresas","open"):"")+button("Salir de mi chimenea","logout","quiet");
+  if(state.owner)view.innerHTML='<div class="owner-actions"><div class="owner-summary"><strong>'+count+(count===1?" sorpresa":" sorpresas")+'</strong><p>'+countdown(true)+'</p></div>'+button("Compartir mi chimenea","share")+'<a class="owner-support" href="'+donation+'" target="_blank" rel="noopener noreferrer">☕ Apoyar el proyecto</a>'+button("Mi código de acceso","code","secondary")+'</div>'+(count>36?'<p class="small center">Se muestran las primeras 36 sorpresas.</p>':"")+(state.unlocked&&count?'<p class="small center" style="margin:12px 0 0">Toca un calcetín, un regalo o una carta para abrirlo.</p>'+button("Elegir una sorpresa","open"):"")+button("Salir de mi chimenea","logout","quiet");
   else view.innerHTML=info+'<div class="visitor-actions">'+button('Deja una sorpresa<span style="display:block;font-size:13px;font-weight:400;line-height:1.35;margin-top:3px">Un juego, una recomendación o unas palabras bonitas.</span>',"gift")+button("Crear mi chimenea","create","secondary")+'</div>'+button("Recuperar mi chimenea","recover","quiet");
  }
  async function request(action,data={}){
@@ -357,9 +359,35 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
    el("#share-actions").innerHTML=(native?button("Compartir imagen","nativeShare"):"")+(mobile?'<p class="small center">Mantén pulsada la imagen para guardarla en Fotos si tu navegador lo permite.</p>':"")+button("Guardar imagen PNG","downloadShare",native||mobile?"secondary":"primary");
   }catch{if(preview.isConnected)preview.textContent="No se pudo generar la imagen. Puedes compartir el enlace igualmente.";}
  }
- function openedGifts(list){
-  openModal("Tus sorpresas de Navidad",list?.length?list.map(item=>'<article class="giftcard">'+coverImage(item.coverUrl)+'<div class="giftcard-copy"><h3>'+vs(item.category==='message'?'Una carta para ti':item.game)+'</h3><p class="small">'+vs(({game:'Videojuego',movie:'Película',series:'Serie',book:'Libro',message:'Mensaje'})[item.category||'game']||'')+'</p><p>'+vs(item.message)+'</p><p class="small">De '+vs(item.from||"Anónimo")+'</p>'+(item.kind==="key"?'<p class="small">'+vs(item.platform)+'</p><code>'+vs(item.key)+'</code>':"")+'</div></article>').join(""):"<p>Aún no has recibido sorpresas.</p>");
+ const wrapName={sock:"Calcetín",present:"Regalo",letter:"Carta"};
+ const giftWrap=item=>item.wrap==="letter"||item.category==="message"?"letter":item.wrap==="present"?"present":"sock";
+ async function getGiftEntries(refresh=false){
+  const tree=state.tree;if(!tree||!state.owner||!state.unlocked)throw Error("No puedes abrir estas sorpresas.");
+  const cacheKey=tree.id+":"+tree.count;
+  if(!refresh&&giftCache?.key===cacheKey)return giftCache.entries;
+  const res=await request("open",{tree:tree.id});if(!state.owner||state.tree?.id!==tree.id)throw Error("No puedes abrir estas sorpresas.");
+  const list=Array.isArray(res.gifts)?res.gifts:[],packages=Array.isArray(tree.packages)?tree.packages:[],used=new Set();
+  const entries=Array(Math.min(packages.length,36)).fill(null);
+  const packageIndices=entries.map((_,i)=>i).sort((a,b)=>Number(/^#fef[cde]/i.test(String(packages[b]?.ribbon||"")))-Number(/^#fef[cde]/i.test(String(packages[a]?.ribbon||""))));
+  for(const i of packageIndices){const p=packages[i];
+   const spec=sockSpec(p,i),matches=item=>giftWrap(item)===spec.wrap&&(spec.initial?initialOf(item.from)===spec.initial:!initialOf(item.from)||!String(p?.ribbon||'').match(/^#fef[cde]/i));
+   let at=list.findIndex((item,n)=>!used.has(n)&&matches(item));
+   if(at<0)continue;used.add(at);entries[i]={item:list[at],spec,index:i,key:tree.id+":"+at};
+  }
+  list.forEach((item,at)=>{if(!used.has(at)){const slot=entries.findIndex(e=>!e),index=slot<0?entries.length:slot;const spec={...sockSpec(null,index),wrap:giftWrap(item),initial:initialOf(item.from)};entries[index]={item,spec,index,key:tree.id+":"+at};}});
+  giftCache={key:cacheKey,entries};return entries;
  }
+ function giftPicker(entries){
+  const available=entries.filter(Boolean);
+  openModal("Tus sorpresas de Navidad",available.length?'<p>Elige una sorpresa y descubre qué hay dentro.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+available.map(({spec,index,key})=>'<button type="button" class="secondary" style="margin:0;padding:8px" data-act="pick:'+index+'"><canvas width="130" height="100" data-wrap-preview="'+index+'" aria-hidden="true" style="width:100%;height:auto;max-height:100px;object-fit:contain;cursor:pointer;touch-action:pan-y"></canvas><strong>'+wrapName[spec.wrap]+(spec.initial?' · '+vs(spec.initial):'')+'</strong><span class="small" style="display:block">'+(opened.has(key)?'✓ Ya abierto · volver a ver':'Abrir sorpresa')+'</span></button>').join("")+'</div>':"<p>Aún no has recibido sorpresas.</p>");
+  for(const c of root.querySelectorAll("[data-wrap-preview]")){const spec=entries[Number(c.dataset.wrapPreview)]?.spec,ctx=c.getContext("2d");if(!spec||!ctx)continue;if(spec.wrap==="letter")drawLetter(ctx,65,78,1.05,spec);else if(spec.wrap==="present")drawPresent(ctx,65,91,.83,spec);else drawSock(ctx,56,11,.62,spec);}
+ }
+ function revealGift(entry,entries){
+  if(!entry){giftPicker(entries);return;}
+  const {item,spec,key}=entry;opened.add(key);
+  openModal(wrapName[spec.wrap]+(spec.wrap==="letter"?" abierta":" abierto"),'<article class="giftcard">'+coverImage(item.coverUrl)+'<div class="giftcard-copy"><h3>'+vs(item.category==='message'?'Una carta para ti':item.game)+'</h3><p class="small">'+vs(({game:'Videojuego',movie:'Película',series:'Serie',book:'Libro',message:'Mensaje'})[item.category||'game']||'')+'</p><p>'+vs(item.message)+'</p><p class="small">De '+vs(item.from||"Anónimo")+'</p>'+(item.kind==="key"?'<p class="small">'+vs(item.platform)+'</p><code>'+vs(item.key)+'</code>':"")+'</div></article>'+button("Elegir otra sorpresa","open")+button("Volver a la chimenea","close","quiet"));
+ }
+
  function click(event){
   const themeButton=event.target.closest("[data-theme]");
   if(themeButton){theme=themeButton.dataset.theme;scene?.setTheme(theme);root.querySelectorAll("[data-theme]").forEach(b=>{b.classList.toggle("selected",b===themeButton);b.setAttribute("aria-pressed",String(b===themeButton));});return;}
@@ -379,8 +407,9 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
    else if(action==="downloadShare"&&shareFile){download(shareFile,shareFile.name);}
    else if(action==="nativeShare"&&shareFile){try{await navigator.share({files:[shareFile]});}catch(e){if(e.name!=="AbortError")message("No se pudo abrir la opción de compartir. Mantén pulsada la imagen para guardarla o usa Guardar imagen PNG.",true);}}
    else if(action==="code"){const res=await request("code");privateCode(res.code);}
-   else if(action==="logout"){await request("logout");state={tree:null,owner:false,unlocked:false};setUrl(null);show("home");message("Has salido. Guarda bien tu código y enlace.");}
-   else if(action==="open"){const res=await request("open",{tree:state.tree.id});openedGifts(res.gifts);}
+   else if(action==="logout"){await request("logout");giftCache=null;opened.clear();state={tree:null,owner:false,unlocked:false};setUrl(null);show("home");message("Has salido. Guarda bien tu código y enlace.");}
+   else if(action==="open"){giftPicker(await getGiftEntries(!modal.open));}
+    else if(action.startsWith("pick:")){const entries=await getGiftEntries();revealGift(entries[Number(action.slice(5))],entries); }
   });
  }
  function submit(event){
@@ -388,12 +417,12 @@ var vs=i=>String(i??"").replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;
   run(async()=>{
    if(form.id==="create-form"){
     const out=await request("create",{name:data.name,theme,balls,topper});
-    state={tree:out.tree,owner:out.owner,unlocked:out.unlocked};setUrl(state.tree.id);show("tree");privateCode(out.code);message("¡Tu chimenea está lista!");
+    giftCache=null;opened.clear();state={tree:out.tree,owner:out.owner,unlocked:out.unlocked};setUrl(state.tree.id);show("tree");privateCode(out.code);message("¡Tu chimenea está lista!");
    }else if(form.id==="recover-form"){
     const entered=compactCode(data.code),short=entered.length===8,id=short?(treeIdFromInput(data.treeLink)||(!String(data.treeLink||"").trim()?state.tree?.id:null)):null;
     if(![8,12,16,26].includes(entered.length)||!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]+$/.test(entered)){throw Error("Revisa tu código privado. Copia todos los caracteres de la foto, sin el enlace.");}
     if(short&&!id){el("#legacy-recovery").open=true;throw Error("Tu código antiguo necesita el enlace completo de la chimenea. Pégalo debajo del código.");}
-    const out=await request("recover",{code:entered,tree:id});closeModal();state=out;setUrl(state.tree.id);show("tree");message("Has recuperado tu chimenea.");
+    const out=await request("recover",{code:entered,tree:id});closeModal();giftCache=null;opened.clear();state=out;setUrl(state.tree.id);show("tree");message("Has recuperado tu chimenea.");
    }else{
     const out=await request("gift",{tree:state.tree.id,kind:data.kind,category:data.category,wrap:data.wrap,game:data.game,gameId:data.gameId,message:data.message,from:data.from,shape:data.wrap==="present"?"cube":"game",pattern:data.pattern,color:data.color,ribbon:sockRibbon(data.from,data.wrap),platform:data.kind==="key"?data.platform:"",key:data.kind==="key"?data.key:""});
     closeModal();state.tree=out.tree;show("tree");thanks();status.hidden=true;
